@@ -1,0 +1,121 @@
+# Solutionnaire {#sec-solutions}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+S <- charger("solutions", calculer_solutions)
+x <- function(a, k, m) { t <- a$table; t[[k]][m] }
+```
+
+Les valeurs numériques citées ci-dessous ont été obtenues avec des graines fixes. Les vôtres seront proches, à la marge Monte-Carlo près. Ce qui compte est le raisonnement.
+
+## Chapitre 1 {.unnumbered}
+
+**1.1** La figure montre 2 intervalles rouges sur 40, soit 5 %. Pourtant, sur les 1 000 études, `r pc(1 - val(R,"MC04",3,"couverture",1))` des intervalles manquent la moyenne. Quarante intervalles forment un tout petit échantillon de la procédure : on s’attendrait à environ 6 échecs, mais en observer 2 n’a rien d’exceptionnel. C’est exactement la raison d’être de B : il faut beaucoup de répétitions pour mesurer une proportion avec précision.
+
+**1.2** Le 95 % qualifie la **procédure** : si l’on répétait l’étude un grand nombre de fois, 95 % des intervalles ainsi construits contiendraient la vraie moyenne. Une fois l’intervalle calculé, il la contient ou ne la contient pas ; on ne peut pas attacher de probabilité fréquentiste à cet intervalle particulier.
+
+**1.3** Augmenter B ne change pas la précision de chaque étude, qui dépend de n. Il améliore la précision avec laquelle on mesure la couverture : la marge Monte-Carlo diminue d’environ `r v(100*marge(.95,1000),1)` à `r v(100*marge(.95,5000),1)` point pour une couverture de 95 %.
+
+## Chapitre 2 {.unnumbered}
+
+**2.1** Question : un intervalle de confiance à 95 % couvre-t-il la vraie moyenne 95 % du temps ? Le parcours fait varier la **distribution** (normale, puis lognormale) et l’**effectif** (10, puis 100) ; le niveau de confiance (95 %) et le nombre de répétitions (1 000) restent fixes.
+
+**2.2** La configuration passe à S5 (« Petit groupe plus dispersé »), la différence reste nulle et B reste à 1 000. L’encadré indique désormais : groupe 1, n = 20, écart-type 2 ; groupe 2, n = 60, écart-type 1.
+
+## Chapitre 3 {.unnumbered}
+
+**3.1** Résultats types (MC07, sous effet nul, 1 000 répétitions) :
+
+```{r}
+#| tbl-cap: "MC07 : taux de rejet selon le nombre d’analyses intermédiaires."
+tab_etapes(R, "MC07", "taux")
+```
+
+Avec une seule analyse, les trois règles coïncident et rejettent environ 5 % du temps. Avec cinq, puis dix analyses, l’arrêt naïf au premier p < 0,05 fait monter l’erreur de type I à `r pc(val(R,"MC07",2,"taux",2))`, puis `r pc(val(R,"MC07",3,"taux",2))` : chaque analyse supplémentaire est une nouvelle chance d’obtenir un faux positif. Le risque augmente moins vite que pour des tests indépendants, car les analyses portent sur des données cumulées et sont fortement corrélées.
+
+**3.2** Non. Si les réglages ne correspondent pas exactement à ceux d’une étape, la simulation est un essai hors parcours : elle s’affiche, mais n’entre pas dans le tableau de comparaison. Ainsi, chaque colonne du tableau correspond toujours à la configuration annoncée, et vos explorations ne peuvent pas brouiller la comparaison.
+
+## Chapitre 4 {.unnumbered}
+
+**4.1** Marge : $1{,}96\sqrt{0{,}938 \times 0{,}062/500} \approx$ `r v(100*marge(.938,500),1)` point. L’intervalle [`r v(93.8-100*marge(.938,500),1)` % ; `r v(93.8+100*marge(.938,500),1)` %] contient 95 % : on ne peut pas conclure à une sous-couverture. Il faudrait plus de répétitions.
+
+**4.2** L’estimateur bayésien a la plus petite dispersion (boîte très étroite) ; l’estimateur classique a le plus petit biais (boîte centrée sur 0). La RMSE la plus faible revient à l’estimateur classique : `r v(val(R,"MC40",2,"RMSE",1),3)` contre `r v(val(R,"MC40",2,"RMSE",2),3)`, car le biais bayésien (`r v(val(R,"MC40",2,"biais",2),2)`) est bien plus grand que la dispersion classique.
+
+**4.3** Avec un effet vrai de 0,3, l’hypothèse nulle est fausse : 62 % est la **puissance** du test. Si l’effet vrai valait 0, le taux de rejet mesurerait l’**erreur de type I** et devrait être proche de 5 %.
+
+## Chapitre 5 {.unnumbered}
+
+**5.1** Un test conservateur perd de la **puissance**. En configuration S4 avec une différence réelle de 0,5, Student ne détecte l’effet que dans `r pc(x(S$MC01_S4d,"taux",1))` des études, contre `r pc(x(S$MC01_S4d,"taux",2))` pour Welch. Inversement, en S5, la puissance apparente de Student (`r pc(x(S$MC01_S5d,"taux",1))`) est gonflée par son excès de faux positifs ; elle n’est pas comparable à celle de Welch (`r pc(x(S$MC01_S5d,"taux",2))`).
+
+**5.2** En S3, Student et Welch rejettent tous deux dans `r pc(x(S$MC01_S3,"taux",1))` des cas. Quand les effectifs sont égaux, la variance commune est la moyenne simple des deux variances, et $s_p^2(1/n + 1/n) = s_1^2/n + s_2^2/n$ : les deux erreurs-types sont identiques. Seuls les degrés de liberté diffèrent, ce qui ne change presque rien avec 30 observations par groupe.
+
+## Chapitre 6 {.unnumbered}
+
+**6.1** Avec une distribution exponentielle, l’intervalle t couvre `r pc(x(S$MC04_exp[[1]],"couverture",1))` (n = 10), `r pc(x(S$MC04_exp[[2]],"couverture",1))` (n = 30) et `r pc(x(S$MC04_exp[[3]],"couverture",1))` (n = 100) des fois. Avec une marge d’environ ± 1,5 point, il devient compatible avec 95 % vers n = 100. La lognormale, beaucoup plus asymétrique, reste à `r pc(val(R,"MC04",3,"couverture",1))` avec n = 100.
+
+**6.2** Sans graine, les deux lancements diffèrent légèrement, d’un écart compatible avec la marge affichée. Avec la graine 12345, ils sont strictement identiques.
+
+**6.3** Pour un taux de 5 %, la marge passe sous un point à partir d’environ B = 2 000 (± `r v(100*marge(.05,2000),1)`). Pour séparer nettement 5 % de 6 %, il est prudent de viser 5 000 répétitions ou plus.
+
+## Chapitre 7 {.unnumbered}
+
+**7.1** Résultats de MC05 (300 répétitions) :
+
+```{r}
+#| tbl-cap: "MC05 : couverture des intervalles bootstrap et de l’intervalle t."
+d <- data.frame(Méthode = S$MC05[[1]]$table$methode, check.names = FALSE)
+for (i in 1:3) d[[paste0(i, ". ", etapes_txt("MC05")[i])]] <- paste0(vapply(S$MC05[[i]]$table$couverture, pc, ""), " (", vapply(S$MC05[[i]]$table$largeur_moyenne, v, "", 2), ")")
+knitr::kable(d, align = "lrrr")
+```
+
+Entre parenthèses : la largeur moyenne. Sous forte asymétrie et avec n = 10, le bootstrap percentile ne corrige pas la sous-couverture : il fait même un peu moins bien que l’intervalle t. Le bootstrap-t s’en approche davantage, au prix d’intervalles parfois immenses (largeur moyenne de `r v(x(S$MC05[[2]],"largeur_moyenne",4),2)`). Le bootstrap rééchantillonne l’échantillon observé : si celui-ci ne contient pas les grandes valeurs de la queue, aucune méthode de rééchantillonnage ne peut les inventer.
+
+**7.2** Voir le solutionnaire de l’exercice 3.1. La correction de Bonferroni divise le seuil par le nombre d’analyses, comme si celles-ci étaient indépendantes. Or elles portent sur des données cumulées et sont fortement corrélées : la correction est donc trop sévère, et l’erreur de type I tombe sous 5 % (`r pc(val(R,"MC07",3,"taux",3))` avec dix analyses). Les plans séquentiels utilisent des seuils adaptés à cette dépendance.
+
+**7.3** La puissance simulée vaut `r pc(x(S$MC06[[2]],"taux",1))`. Ce n’est pas un hasard : n = 64 par groupe est précisément l’effectif que donne le calcul de puissance classique pour d = 0,5, α = 5 % bilatéral et une puissance de 80 %. La simulation vérifie la formule.
+
+## Chapitre 8 {.unnumbered}
+
+**8.1** L’imputation par la moyenne remplace les absences par la moyenne des répondants : la moyenne de l’échantillon complété est donc exactement celle des répondants. Même estimation, donc même biais et même RMSE. Ce qui les distingue est l’**erreur-type** : l’imputation simple la calcule comme si n valait 200, alors que seules 120 valeurs ont été observées. D’où un intervalle trop étroit et une couverture de `r pc(val(R,"MC13",1,"couverture",3))` au lieu de `r pc(val(R,"MC13",1,"couverture",2))`.
+
+**8.2** Quand toutes les études sont publiées, l’estimation moyenne est sans biais. Quand seulement 10 % des études non significatives le sont, l’estimation moyenne des études publiées vaut `r v(val(R,"MC20",3,"moyenne",2),3)` au lieu de 0, son taux de rejet atteint `r pc(val(R,"MC20",3,"taux_rejet",2))` et sa couverture tombe à `r pc(val(R,"MC20",3,"couverture",2))`. La littérature publiée suggère un effet qui n’existe pas.
+
+**8.3** La proportion de données manquantes n’est pas le facteur décisif. Avec 40 % d’absences, les conclusions restent valides sous MCAR avec les cas disponibles, et sous MAR avec l’imputation multiple. C’est le **mécanisme** qui compte : sous MNAR, même 10 % d’absences peuvent biaiser les résultats.
+
+## Chapitre 9 {.unnumbered}
+
+**9.1** L’étroitesse de Wald vient en grande partie des études sans aucun succès, où l’intervalle se réduit au point 0. Ces intervalles sont étroits **parce qu’ils sont faux** : ils manquent la cible à coup sûr. Une largeur ne se juge qu’à couverture acceptable.
+
+**9.2** Non. À l’étape 1, le test t ne rejette pas dans `r pc(val(R,"MC26",1,"taux_decision",1))` des cas, mais TOST ne conclut à l’équivalence dans **aucun** (`r pc(val(R,"MC26",1,"taux_decision",2))`). Avec 30 participants, l’intervalle est bien trop large pour tenir dans la marge de ± 0,3. L’absence de preuve d’une différence n’est pas une preuve d’équivalence. Avec 400 participants (étape 2), TOST conclut à l’équivalence dans `r pc(val(R,"MC26",2,"taux_decision",2))` des cas.
+
+**9.3** À la frontière, l’effet vrai (0,3) n’est pas strictement à l’intérieur de la marge : conclure à l’équivalence est donc une erreur. Le taux de décisions d’équivalence mesure l’**erreur de type I** de TOST ; il vaut ici `r pc(val(R,"MC26",3,"taux_decision",2))`, conformément au seuil de 5 %.
+
+## Chapitre 10 {.unnumbered}
+
+**10.1** Plusieurs réponses sont défendables. La sur-extraction (Kaiser) produit des facteurs instables et difficiles à interpréter, souvent formés d’un ou deux items ; la sous-extraction (analyse parallèle) fusionne des dimensions distinctes et fait perdre de l’information sur la structure. Beaucoup d’auteurs jugent la sous-extraction plus grave, car elle déforme les saturations des facteurs retenus.
+
+**10.2** La corrélation de Pearson calculée sur les codes passe de `r v(val(R,"MC32",1,"moyenne",1),3)` (cinq catégories) à `r v(val(R,"MC32",2,"moyenne",1),3)` (deux catégories équilibrées) et `r v(val(R,"MC32",3,"moyenne",1),3)` (deux catégories déséquilibrées) : la catégorisation atténue la relation. La corrélation polychorique reste centrée sur 0,8 (`r v(val(R,"MC32",3,"moyenne",2),3)` à l’étape 3), mais sa RMSE augmente (de `r v(val(R,"MC32",1,"RMSE",2),3)` à `r v(val(R,"MC32",3,"RMSE",2),3)`) : moins de catégories, moins d’information.
+
+**10.3** Oui, nettement. Avec un seul facteur (12 items), MAP retrouve la bonne réponse dans `r pc(x(S$MC31_k[[1]],"correct",3),0)` des cas ; avec deux facteurs (6 items chacun), dans `r pc(x(S$MC31_k[[2]],"correct",3),0)` ; avec trois facteurs (4 items chacun), jamais. MAP échoue quand chaque facteur faible n’a que peu d’items. Kaiser sur-extrait dans tous les cas, et l’analyse parallèle reste fiable (`r pc(x(S$MC31_k[[1]],"correct",2))` et `r pc(x(S$MC31_k[[2]],"correct",2))`).
+
+## Chapitre 11 {.unnumbered}
+
+**11.1** $w = 10/(10 + 1/1^2) = 10/11 \approx 0{,}91$ : les données dominent. Dans la simulation, avec θ = 1 et n = 10, la moyenne a posteriori vaut `r v(x(S$MC40_s1,"moyenne",2),3)` (biais de `r v(x(S$MC40_s1,"biais",2),3)`), la couverture remonte à `r pc(x(S$MC40_s1,"couverture",2))`, et la RMSE (`r v(x(S$MC40_s1,"RMSE",2),3)`) est même légèrement inférieure à celle de l’estimateur classique (`r v(x(S$MC40_s1,"RMSE",1),3)`).
+
+**11.2** Le taux de rejet de la découverte naïve passe de `r pc(val(R,"MC37",1,"taux_rejet",1))` (5 candidats) à `r pc(val(R,"MC37",2,"taux_rejet",1))` (20) et `r pc(val(R,"MC37",3,"taux_rejet",1))` (100). Retenir le meilleur de nombreux candidats nuls sélectionne presque toujours une fluctuation extrême. La réplication indépendante utilise de nouvelles données, que la sélection n’a pas touchées : son taux de rejet revient à `r pc(val(R,"MC37",3,"taux_rejet",3))`.
+
+## Chapitre 12 {.unnumbered}
+
+**12.1** La régression ordinaire estime avec une grande précision une quantité qui n’est pas l’effet causal (environ `r v(val(R,"MC44",1,"mediane",1),2)` au lieu de 0,5). Sa petite erreur-type mesure la précision autour d’une mauvaise cible ; augmenter n la rendrait encore plus sûre d’elle, sans réduire le biais.
+
+**12.2** À l’étape 2, les MCO naïfs rejettent dans `r pc(val(R,"MC41",2,"taux_rejet",1))` des cas, le modèle à intercept aléatoire dans `r pc(val(R,"MC41",2,"taux_rejet",2))`, et le modèle à intercept et pente aléatoires dans `r pc(val(R,"MC41",2,"taux_rejet",3))`. Seul ce dernier est bien calibré. Les pentes varient d’un groupe à l’autre : l’incertitude sur l’effet moyen dépend surtout du **nombre de groupes** (10), et non du nombre total d’individus. Les modèles qui ignorent la variance des pentes traitent 400 individus comme autant d’informations indépendantes sur l’effet moyen.
+
+**12.3** Non. Avec π = 0,05 et n = 1 000, l’ensemble d’Anderson–Rubin est encore non borné dans `r pc(x(S$MC44_n,"nonborne",3))` des cas, et sa puissance n’est que de `r pc(x(S$MC44_n,"taux_rejet",3))`. La force d’un instrument dépend du produit de l’effectif par le carré de π : passer de 300 à 1 000 observations ne compense qu’en partie un π aussi faible.
+
+## Chapitre 13 {.unnumbered}
+
+**13.1** Le taux de rejet de la régression en niveaux passe de `r pc(x(S$MC46_n[[1]],"taux_rejet",1))` (50 observations) à `r pc(val(R,"MC46",3,"taux_rejet",1))` (200) et `r pc(x(S$MC46_n[[2]],"taux_rejet",1))` (500). Plus les séries sont longues, plus les marches aléatoires dérivent, et plus la statistique t de la régression en niveaux devient grande. Contrairement à l’intuition, davantage de données **aggrave** le problème, car la formule de l’erreur-type repose sur une hypothèse d’indépendance de plus en plus fausse.
+
+**13.2** Quand un événement concurrent existe (étape 2), Kaplan–Meier estime `r v(val(R,"MC50",2,"moyenne",2),3)` alors que l’incidence réelle vaut `r v(val(R,"MC50",2,"cible",2),3)`. En traitant les décès d’autres causes comme des censures, il suppose que ces personnes auraient pu, plus tard, connaître l’événement d’intérêt. Il estime un risque dans un monde hypothétique sans événement concurrent. Aalen–Johansen (`r v(val(R,"MC50",2,"moyenne",3),3)`) estime l’incidence réellement observable.

@@ -1,0 +1,17 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.quarto/
+_book/
+_freeze/
+_cache/
+site_libs/
+*_files/
+BACKUP/
+_historique/
+*.bak
+*.OLD
+*.zip
+LISEZ_MOI.txt
+Apercu_*.pdf

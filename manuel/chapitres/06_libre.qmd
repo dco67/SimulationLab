@@ -1,0 +1,88 @@
+# L’exploration libre {#sec-libre}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Le parcours guidé vous fait voir un phénomène. L’exploration libre vous permet de **l’interroger** : jusqu’où va-t-il ? à partir de quel effectif disparaît-il ? que se passe-t-il si l’on combine deux difficultés ? C’est là que vous passez du rôle d’observateur à celui de chercheur.
+
+## Passer en exploration libre {#sec-passer-libre}
+
+Dans le panneau de gauche, choisissez **Exploration libre** sous *Mode d’exploration* (@fig-libre). Trois changements se produisent :
+
+- l’encadré du parcours guidé et son tableau de comparaison disparaissent (vos résultats enregistrés sont conservés et réapparaîtront si vous revenez au parcours) ;
+- tous les paramètres de l’expérience deviennent réglables, avec des valeurs plus variées que celles du parcours ;
+- la prédiction devient facultative ; le bouton **Notions et aide** reste accessible sous le choix du mode.
+
+::: {layout="[36,64]"}
+![Le panneau en exploration libre pour MC40, avec les options de reproduction dépliées.](../images/panneau_libre_mc40.png){#fig-libre}
+
+::: {}
+**Les paramètres.** Ici, pour MC40 : l’effectif, la moyenne vraie θ et l’écart-type de l’a priori. L’encadré grisé résume toujours la population simulée.
+
+**La prédiction.** Même facultative, continuez à la formuler. Elle reste le meilleur moyen de savoir ce que vous attendez vraiment.
+
+**Le nombre de répétitions.** Les choix vont d’un aperçu rapide à une simulation plus précise. Plus B est grand, plus la marge Monte-Carlo est petite, mais plus le calcul est long.
+
+**La graine.** Dans **Options de reproduction**, le champ *Graine (facultative)* fixe le point de départ du générateur aléatoire.
+:::
+:::
+
+## Choisir le nombre de répétitions {#sec-choisir-B}
+
+La marge Monte-Carlo diminue comme $1/\sqrt{B}$ : il faut **quatre fois plus** de répétitions pour la **diviser par deux**.
+
+```{r}
+#| label: tbl-marge
+#| tbl-cap: "Marge Monte-Carlo à 95 % (en points de pourcentage) d’un taux estimé, selon B."
+B <- c(200, 500, 1000, 2000, 5000)
+d <- data.frame(B = format(B, big.mark = " "),
+                `taux de 5 %` = vapply(B, function(b) paste0("± ", v(100 * marge(.05, b), 1)), ""),
+                `taux de 50 %` = vapply(B, function(b) paste0("± ", v(100 * marge(.5, b), 1)), ""),
+                `taux de 95 %` = vapply(B, function(b) paste0("± ", v(100 * marge(.95, b), 1)), ""),
+                check.names = FALSE)
+knitr::kable(d, align = "rrrr")
+```
+
+Une stratégie efficace : **explorez avec peu de répétitions**, pour repérer rapidement les conditions intéressantes, puis **confirmez avec beaucoup** les comparaisons sur lesquelles vous voulez conclure.
+
+## La graine et la reproductibilité {#sec-graine}
+
+Un ordinateur ne produit pas de vrai hasard : il calcule une suite de nombres qui en a toutes les apparences, à partir d’un point de départ appelé **graine**.
+
+- **Champ vide** : le laboratoire choisit une nouvelle graine à chaque lancement. Deux simulations successives donnent des résultats légèrement différents, ce qui est une bonne façon de *voir* l’erreur Monte-Carlo.
+- **Graine fixée** : la même graine, avec les mêmes paramètres, reproduit **exactement** les mêmes résultats. C’est indispensable pour un travail remis, un rapport ou une discussion en classe.
+
+La graine utilisée est toujours affichée : dans les en-têtes du tableau de comparaison et dans le volet **Informations de reproduction**, au bas des résultats détaillés. Notez-la avec vos résultats.
+
+## Une démarche d’exploration {#sec-demarche}
+
+Une exploration utile ressemble à une petite expérience scientifique. Suivez ces cinq règles.
+
+1. **Partez d’une question précise.** « Le biais de l’estimateur bayésien disparaît-il quand l’effectif augmente ? » vaut mieux que « voyons ce que ça donne ».
+2. **Changez un seul paramètre à la fois.** Si vous modifiez simultanément l’effectif et la moyenne vraie, vous ne saurez pas lequel a produit l’effet.
+3. **Gardez une condition de contrôle.** Revenez régulièrement à une configuration où la méthode fonctionne, pour vérifier que le dispositif se comporte comme prévu.
+4. **Notez tout** : paramètres, B, graine, prédiction, résultat. Le bouton **Télécharger mes résultats (CSV)** enregistre le tableau détaillé de chaque simulation.
+5. **Tenez compte de la marge.** Ne concluez pas à partir d’un écart plus petit que la marge Monte-Carlo ; augmentez plutôt B.
+
+::: {.callout-tip appearance="simple"}
+**Un modèle de carnet de laboratoire.** Pour chaque essai, une ligne : *expérience · paramètres · B · graine · prédiction · résultat principal (± marge) · interprétation en une phrase*. Dix lignes de ce genre valent mieux qu’une centaine de simulations non notées.
+:::
+
+## Exercices {#sec-ex6}
+
+::: {.callout-note icon=false}
+## Exercice 6.1
+Dans MC04, en exploration libre, choisissez la distribution exponentielle et faites varier l’effectif : 10, 30, puis 100. Pour chaque effectif, notez la couverture de l’intervalle t et sa marge. La couverture devient-elle compatible avec 95 % ? Comparez avec la distribution lognormale.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 6.2
+Lancez deux fois la même configuration de MC01 sans graine, puis deux fois avec la graine 12345. Que constatez-vous ? Les écarts entre les deux premiers lancements sont-ils compatibles avec la marge affichée ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 6.3
+Vous voulez montrer à un collègue qu’une méthode rejette 6 % du temps au lieu de 5 %. Avec le @tbl-marge, estimez l’ordre de grandeur de B nécessaire pour que la marge soit inférieure à l’écart d’un point.
+:::

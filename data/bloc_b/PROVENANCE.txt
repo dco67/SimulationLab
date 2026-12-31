@@ -1,0 +1,4 @@
+Série II — bloc B ; résultat de production daté du 2026-12-19T17:31:29-05:00
+Validation historique et nouvelle : PASS
+144 conditions ; MC16/17/18/20 : 20 000 répétitions/condition ; MC19 : 5 000.
+Cinq fichiers produits avec graines fixées par condition ; aucune valeur de référence fabriquée.

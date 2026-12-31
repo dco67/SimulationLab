@@ -1,0 +1,92 @@
+# Série VI — Modèles complexes et généralisation {#sec-serie6}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC44", i, k, m)
+```
+
+La sixième série aborde des modèles où les données ont une **structure** : individus regroupés dans des classes ou des écoles, mesures répétées avec abandons, groupes non comparables dans une étude observationnelle, effet causal confondu, modèle prédictif transporté vers une autre population. La question commune est celle de la **généralisation** : ce que le modèle estime ici vaut-il pour la cible qui nous intéresse, au-delà des données disponibles ?
+
+## Les expériences de la série {#sec-liste6}
+
+```{r}
+#| label: tbl-serie6
+#| tbl-cap: "Les expériences de la série VI."
+tab_serie("VI")
+```
+
+## Exemple guidé : MC44, variables instrumentales faibles {#sec-mc44}
+
+**Situation.** Un chercheur veut estimer l’effet causal d’une variable X sur Y. Malheureusement, X est **endogène** : une variable non mesurée influence à la fois X et Y, si bien que la régression ordinaire confond l’effet causal et la confusion. Le chercheur dispose d’un **instrument** Z, une variable qui influence X mais n’agit sur Y qu’à travers X. Dans la simulation, l’effet causal vrai vaut **0,5**, l’échantillon compte 300 observations, et l’instrument est toujours **valide**. Seule sa **force**, notée π (l’effet de Z sur X), change d’une étape à l’autre.
+
+Trois approches sont comparées :
+
+- **MCO** : la régression ordinaire de Y sur X, qui ignore l’endogénéité ;
+- **2SLS — Wald** : l’estimateur des doubles moindres carrés, avec l’intervalle de Wald habituel (estimation ± 1,96 erreur-type) ;
+- **Anderson–Rubin (ensemble)** : on conserve toutes les valeurs b de l’effet pour lesquelles Z n’explique pas Y − bX. Cet ensemble peut être un intervalle borné, mais aussi une demi-droite ou la droite réelle entière.
+
+Graines : 20261291, 20261292, 20261293.
+
+### Étape 1 — instrument relativement fort (π = 0,5) {.unnumbered}
+
+La régression ordinaire est fortement biaisée : sa médiane vaut `r v(g(1,"mediane",1),2)` au lieu de 0,5, et son intervalle ne contient **jamais** l’effet vrai (couverture de `r pc(g(1,"couverture",1),0)`). Elle estime avec beaucoup de précision… une autre quantité. Les deux méthodes instrumentales fonctionnent : 2SLS couvre `r pc(g(1,"couverture",2))` des fois, Anderson–Rubin `r pc(g(1,"couverture",3))`, et leurs intervalles ont une largeur raisonnable (`r v(g(1,"largeur_moyenne",2),2)` en moyenne pour 2SLS).
+
+### Étape 2 — instrument plus faible (π = 0,15) {.unnumbered}
+
+La couverture de 2SLS reste élevée (`r pc(g(2,"couverture",2))`), mais sa largeur moyenne explose à `r v(g(2,"largeur_moyenne",2),1)` : quelques intervalles immenses suffisent à faire monter la moyenne. L’ensemble d’Anderson–Rubin couvre `r pc(g(2,"couverture",3))` des fois, mais il est **non borné** dans `r pc(g(2,"nonborne",3),0)` des études.
+
+### Étape 3 — instrument très faible (π = 0,05) {.unnumbered}
+
+La largeur moyenne de 2SLS atteint `r v(g(3,"largeur_moyenne",2),0)`, et sa médiane s’éloigne de la cible (`r v(g(3,"mediane",2),2)`), tirée vers l’estimation des MCO. Anderson–Rubin garde une couverture de `r pc(g(3,"couverture",3))`, au prix d’un ensemble non borné dans `r pc(g(3,"nonborne",3))` des cas.
+
+```{r}
+#| label: tbl-mc44
+#| tbl-cap: "Couverture de l’effet causal vrai (0,5) selon la force de l’instrument (200 répétitions par étape)."
+tab_etapes(R, "MC44", "couverture")
+```
+
+```{r}
+#| label: tbl-mc44-rej
+#| tbl-cap: "Taux de rejet de l’hypothèse d’effet nul : avec un effet vrai de 0,5, c’est une puissance."
+tab_etapes(R, "MC44", "taux_rejet")
+```
+
+![Couverture et rejet des trois approches à l’étape 3 (instrument très faible).](../images/mc44_plot_g_rates.png){#fig-mc44}
+
+### Le mécanisme {.unnumbered}
+
+L’estimateur 2SLS est, dans ce modèle simple, un **rapport** : la covariance entre Z et Y divisée par la covariance entre Z et X. Quand l’instrument est fort, le dénominateur est loin de zéro et le rapport est stable. Quand il est faible, le dénominateur fluctue autour d’une valeur proche de zéro et change parfois de signe : le rapport prend alors des valeurs énormes, positives ou négatives. C’est ce qui produit les intervalles géants.
+
+Anderson–Rubin aborde le problème autrement : au lieu de diviser, il teste chaque valeur possible de l’effet. Quand les données ne permettent pas d’exclure les très grandes valeurs, il le dit honnêtement en renvoyant un ensemble non borné. **Un ensemble non borné n’est pas une panne du logiciel** : c’est la réponse correcte à une question que les données ne permettent pas de trancher.
+
+La comparaison des deux tableaux résume la leçon. La couverture de toutes les méthodes instrumentales reste acceptable, mais leur **puissance** s’effondre : avec un instrument très faible, on ne peut plus distinguer l’effet de 0,5 d’un effet nul. Un instrument valide mais faible n’apporte presque aucune information.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** La **validité** d’un instrument (il n’agit sur Y que par X) et sa **force** (il explique bien X) sont deux conditions distinctes. Un instrument valide mais faible donne des estimations instables et des tests sans puissance. Mesurez toujours la force de l’instrument et préférez une inférence robuste, comme Anderson–Rubin, lorsqu’elle est douteuse.
+:::
+
+## Les autres expériences de la série {#sec-autres6}
+
+```{r}
+#| results: asis
+autres("VI", "MC44")
+```
+
+## Exercices {#sec-ex12}
+
+::: {.callout-note icon=false}
+## Exercice 12.1
+À l’étape 1 de MC44, la régression ordinaire a une très petite erreur-type et rejette l’hypothèse d’effet nul dans 100 % des cas. Pourquoi ce résultat est-il pourtant inutilisable ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 12.2
+Réalisez le parcours de MC41 (multiniveaux). L’effet moyen vrai est nul. Comparez le taux de rejet des MCO naïfs, du modèle à intercept aléatoire et du modèle à intercept et pente aléatoires à l’étape 2. Lequel est bien calibré, et pourquoi ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 12.3
+Dans MC44, en exploration libre, gardez π = 0,05, mais portez l’effectif à 1 000. L’instrument devient-il « fort » ? Que deviennent la proportion d’ensembles non bornés et la puissance ?
+:::

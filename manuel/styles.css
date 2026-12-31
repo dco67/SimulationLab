@@ -1,0 +1,103 @@
+/* ── Guide SimulationLab — styles.css ── */
+
+/* Couleurs principales */
+:root {
+  --bleu:   #165c52;
+  --vert:   #27ae60;
+  --rouge:  #c0392b;
+  --orange: #f39c12;
+  --violet: #8e44ad;
+}
+
+/* En-têtes */
+h1, h2, h3, h4 {
+  color: var(--bleu);
+}
+
+/* Callouts personnalisés */
+.callout-tip {
+  border-left-color: var(--vert) !important;
+}
+.callout-warning {
+  border-left-color: var(--orange) !important;
+}
+.callout-important {
+  border-left-color: var(--rouge) !important;
+}
+
+/* Exercices — numérotation */
+.callout-note {
+  border-left-color: var(--bleu) !important;
+}
+.callout-note .callout-title {
+  background-color: #e8f0fa !important;
+  color: var(--bleu) !important;
+  font-weight: 700;
+}
+
+/* Tableaux */
+table {
+  font-size: 0.9rem;
+}
+thead {
+  background-color: #f0f5fb;
+  color: var(--bleu);
+}
+
+/* Code */
+pre {
+  background-color: #f8f9fa;
+  border-left: 3px solid var(--bleu);
+  border-radius: 0 6px 6px 0;
+}
+
+/* TOC */
+#TOC {
+  font-size: 0.88rem;
+}
+#TOC li a:hover {
+  color: var(--bleu);
+  text-decoration: underline;
+}
+
+/* Figures */
+.figure-caption {
+  font-style: italic;
+  color: #666;
+  font-size: 0.88rem;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+/* Formules */
+.math {
+  font-size: 1.05em;
+}
+
+/* Liens */
+a {
+  color: var(--bleu);
+}
+a:hover {
+  color: var(--vert);
+}
+
+/* Page de garde */
+.quarto-title-block {
+  background: linear-gradient(135deg, #f0f5fb 0%, #ffffff 100%);
+  border-bottom: 3px solid var(--bleu);
+  padding-bottom: 2rem;
+}
+
+/* Couverture à droite de la préface */
+img.couverture {
+  float: right;
+  width: 42%;
+  max-width: 360px;
+  margin: 0.2rem 0 1rem 1.5rem;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(11, 42, 111, 0.25);
+}
+@media (max-width: 700px) {
+  img.couverture { float: none; display: block; width: 80%; margin: 0 auto 1.5rem auto; }
+}

@@ -1,0 +1,16 @@
+SimulationLab — campagnes de référence MC04 à MC10, 19 décembre 2026.
+Les neuf fichiers CSV sont des copies octet pour octet de l'archive
+SimulationLab_MC04_MC10_resultats.tar.gz fournie par Daniel Coulombe.
+MC04, MC05, MC06 ont été reproduites via les scripts de production d'origine
+après la disparition des premiers fichiers ; graines fixées par condition.
+MC07 à MC10 sont les résultats des campagnes précédemment achevées.
+MC04 : 36 conditions × 20 000 échantillons.
+MC05 : 12 conditions × 5 000 échantillons × 999 rééchantillonnages.
+MC06 : 84 conditions × 20 000 tests.
+MC07 : 48 conditions × 20 000 études ; courbes séparées.
+MC08 : 54 conditions × 20 000 études.
+MC09 : 108 conditions × 20 000 études.
+MC10 : 36 conditions × 2 000 études ; sélections séparées.
+Les valeurs sont empiriques et non des valeurs théoriques.
+Les campagnes ne constituent pas les nouvelles simulations des étudiants.
+SHA256SUMS.txt permet de vérifier l'intégrité des neuf fichiers.

@@ -1,0 +1,91 @@
+# La séquence commune {#sec-sequence}
+
+Les cinquante expériences du laboratoire portent sur des sujets très différents : tests, intervalles, données manquantes, analyse factorielle, modèles multiniveaux, séries chronologiques… Elles suivent pourtant **toutes la même séquence de travail**. Une fois cette séquence maîtrisée, vous pouvez aborder n’importe quelle expérience sans autre mode d’emploi.
+
+```{mermaid}
+%%| fig-width: 6.5
+flowchart LR
+  P(Prédire) --> S(Simuler) --> L(Lire) --> C(Comparer) --> V(Vérifier)
+  C -.->|"étape suivante"| P
+```
+
+La séquence se répète trois fois, une par étape du parcours guidé. Le tableau de comparaison se remplit au fil des étapes, et les questions de vérification viennent à la fin.
+
+## Prédire {#sec-predire}
+
+Avant chaque simulation, vous choisissez une prédiction dans le menu **Avant de simuler, votre prédiction**. Pour MC01, trois réponses sont proposées : *Student rejettera plus souvent*, *Welch rejettera plus souvent*, *Les taux seront proches*.
+
+Pourquoi prédire ? Parce que vous apprenez beaucoup plus d’un résultat qui **contredit** votre attente que d’un résultat que vous regardez passivement. La prédiction vous oblige à mobiliser ce que vous savez — la variance commune de Student, l’ajustement de Welch — et à vous engager. Lorsque le résultat tombe, la question n’est plus « que vois-je ? », mais « pourquoi ma prédiction était-elle juste ou fausse ? ». C’est cette seconde question qui produit la compréhension.
+
+En parcours guidé, la prédiction est **obligatoire**. Si vous lancez une étape sans prédiction, le laboratoire affiche un avertissement et n’effectue aucun calcul (@fig-avertissement). L’option *Je préfère observer* reste disponible en exploration libre.
+
+![L’avertissement affiché lorsqu’une étape du parcours est lancée sans prédiction.](../images/avertissement_prediction.png){#fig-avertissement width=45%}
+
+::: {.callout-tip appearance="simple"}
+**Une prédiction fausse n’est pas un échec.** Personne ne note vos prédictions. Une prédiction fausse, puis comprise, est précisément ce que le laboratoire cherche à provoquer. Notez-la sur papier avec une phrase de justification : vous y reviendrez à l’étape 5.
+:::
+
+## Simuler {#sec-simuler}
+
+Cliquez sur **Appliquer les paramètres** de l’étape, choisissez votre prédiction, puis cliquez sur **Lancer la simulation**. Le laboratoire génère alors B études artificielles et applique les méthodes à chacune. Un indicateur de progression s’affiche pendant le calcul.
+
+Le résultat est **enregistré dans le parcours** seulement si tous les réglages correspondent exactement à ceux de l’étape. Si vous modifiez un paramètre, la simulation s’exécute quand même, mais comme un essai hors parcours : elle n’entre pas dans le tableau de comparaison et ne remplace pas une étape déjà enregistrée. Vous pouvez donc explorer librement entre deux étapes sans rien perdre.
+
+## Lire {#sec-lire-sequence}
+
+Après la simulation, l’encadré **Lire votre résultat** apparaît (@fig-lire-e3). Il contient quatre éléments :
+
+1. **Votre prédiction**, rappelée pour que vous la confrontiez au résultat.
+2. **La lecture immédiate**, qui donne les chiffres essentiels en une phrase et précise ce qu’ils signifient dans cette configuration. Ici, les moyennes sont égales : chaque rejet est donc une **erreur de type I**.
+3. **La marge d’erreur Monte-Carlo**, entre parenthèses après chaque pourcentage (± 2,3 pt). Elle indique la précision de votre propre simulation (@sec-marge).
+4. **Le repère du parcours**, qui attire votre attention sur l’élément à retenir à cette étape.
+
+![L’encadré « Lire votre résultat » après l’étape 3 de MC01.](../images/lire_mc01_e3.png){#fig-lire-e3}
+
+Le bouton **Afficher les graphiques et tableaux détaillés** déplie l’analyse complète : graphique, tableau avec les valeurs de référence et intervalles, commentaire « Comprendre vos résultats » et suggestion « À essayer ensuite » (@fig-details). Le @sec-lire explique comment lire chacun de ces éléments.
+
+![Les résultats détaillés de MC01, étape 3.](../images/details_mc01.png){#fig-details width=80%}
+
+## Comparer {#sec-comparer}
+
+À mesure que vous complétez les étapes, le tableau **Comparer vos trois simulations** se remplit (@fig-comparer). Chaque colonne correspond à une étape et rappelle le nombre de répétitions, la graine utilisée et **votre prédiction**. Chaque ligne donne un indicateur pour une méthode. Un tiret (« — ») signale une étape non encore réalisée.
+
+![Le tableau de comparaison de MC01 une fois les trois étapes enregistrées.](../images/comparer_mc01.png){#fig-comparer}
+
+C’est ici que le phénomène se révèle. Une étape isolée montre un chiffre ; trois étapes côte à côte montrent **comment ce chiffre réagit** quand on change une condition. Dans MC01, Student passe de 4,5 % à 0,5 %, puis à 17,0 % ; Welch reste près de 5 %. La comparaison raconte une histoire que chaque étape, seule, ne pouvait pas raconter.
+
+Une étape rejouée remplace seulement son propre résultat ; le bouton **Effacer les résultats de ce parcours**, dans l’encadré du parcours guidé, permet de tout recommencer. Le bouton **Télécharger mes comparaisons (CSV)** enregistre ce tableau. Faites-le avant de fermer le navigateur : les comparaisons ne sont conservées que pendant la session.
+
+## Vérifier {#sec-verifier}
+
+L’encadré **Vérifier votre compréhension** propose deux ou trois questions à choix multiples (@fig-quiz). Elles ne demandent pas de mémoriser des pourcentages, mais d’interpréter ce que vous avez observé. Répondez, puis cliquez sur **Voir les réponses commentées** : chaque réponse est marquée *Réponse juste* ou *À revoir* et accompagnée d’une explication (@fig-reponses).
+
+![Les questions de vérification de MC01.](../images/quiz_mc01.png){#fig-quiz}
+
+![Les réponses commentées : une réponse à revoir, une réponse juste.](../images/reponses_mc01.png){#fig-reponses}
+
+Revenez alors à vos prédictions écrites. Pour chacune, complétez la phrase : « J’avais prédit … parce que … ; j’ai observé … ; la différence s’explique par … ». Ce court bilan est le véritable produit de l’expérience.
+
+## La séquence en une page {#sec-resume-sequence}
+
+| Moment | Ce que vous faites | Ce que vous en retirez |
+|:-------|:-------------------|:-----------------------|
+| Prédire | Choisir une prédiction et la justifier | Une attente explicite à confronter |
+| Simuler | Appliquer l’étape, lancer la simulation | Les résultats de B études artificielles |
+| Lire | Lire la phrase clé, la marge ±, le repère | Le sens du chiffre dans cette configuration |
+| Comparer | Observer le tableau des trois étapes | L’effet d’une condition sur la méthode |
+| Vérifier | Répondre aux questions, faire le bilan | Le mécanisme, formulé dans vos mots |
+
+: Les cinq moments de la séquence commune. {#tbl-sequence}
+
+## Exercices {#sec-ex3}
+
+::: {.callout-note icon=false}
+## Exercice 3.1
+Pour l’expérience MC07 (arrêt optionnel), écrivez votre prédiction pour chacune des trois étapes avant de simuler, avec une phrase de justification. Réalisez ensuite le parcours et faites le bilan demandé au @sec-verifier.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 3.2
+Entre les étapes 2 et 3 de MC01, modifiez la différence réelle des moyennes et lancez une simulation. Le tableau de comparaison change-t-il ? Pourquoi le laboratoire procède-t-il ainsi ?
+:::

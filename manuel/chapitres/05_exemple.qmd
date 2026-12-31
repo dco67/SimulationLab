@@ -1,0 +1,98 @@
+# Une expérience de bout en bout : MC01 {#sec-exemple}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+tx <- function(i, m) val(R, "MC01", i, "taux", m)
+# Erreur-type de Student et erreur-type vraie de la différence des moyennes
+se <- function(n1, n2, s1, s2) {
+  sp2 <- ((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2)
+  c(student = sqrt(sp2 * (1 / n1 + 1 / n2)), vraie = sqrt(s1^2 / n1 + s2^2 / n2))
+}
+s4 <- se(20, 60, 1, 2); s5 <- se(20, 60, 2, 1)
+```
+
+Ce chapitre refait avec vous, pas à pas, le parcours guidé de l’expérience **MC01 — Student ou Welch ?**. Gardez le laboratoire ouvert. Pour obtenir exactement les mêmes chiffres, ouvrez **Options de reproduction** et entrez les graines 20261231, 20261232 et 20261233 pour les étapes 1, 2 et 3.
+
+## La question et la situation {#sec-mc01-question}
+
+Deux classes passent le même examen. Vous voulez comparer leurs moyennes avec un test t. Deux versions existent :
+
+- le **test de Student** suppose que les deux populations ont la **même variance** ; il combine les deux variances observées en une variance commune, pondérée par les effectifs ;
+- le **test de Welch** estime **séparément** les deux variances et ajuste les degrés de liberté.
+
+Dans tout le parcours, les deux moyennes de population sont **égales**. Chaque rejet est donc une erreur de type I, et un test bien calibré doit rejeter environ 5 % du temps. La question : *l’inégalité des variances change-t-elle les conclusions ?*
+
+## Étape 1 — la situation de contrôle {#sec-mc01-e1}
+
+**Paramètres.** Cliquez sur **Appliquer les paramètres** de l’étape 1 : configuration S1, deux groupes de 30, écarts-types égaux à 1, différence nulle, 1 000 répétitions.
+
+**Prédiction.** Quand les variances et les effectifs sont égaux, les deux tests reposent sur la même information. Une prédiction raisonnable : *Les taux seront proches*.
+
+**Résultat.** Student et Welch rejettent tous deux dans `r pc(tx(1,1))` des études (@fig-mc01-e1). La marge de ± 1,3 point recouvre 5 % : les deux tests sont bien calibrés. Ils donnent ici des résultats identiques, ce qui est attendu : avec des effectifs égaux, les deux statistiques t coïncident.
+
+![Lecture immédiate de l’étape 1.](../images/lire_mc01_e1.png){#fig-mc01-e1}
+
+Cette étape ne montre rien de surprenant, et c’est son rôle : elle vérifie que le dispositif fonctionne. Sans elle, vous ne pourriez pas attribuer les écarts des étapes suivantes à la condition modifiée.
+
+## Étape 2 — le petit groupe est moins dispersé {#sec-mc01-e2}
+
+**Paramètres.** Configuration S4 : le groupe 1 compte 20 personnes avec un écart-type de 1 ; le groupe 2 compte 60 personnes avec un écart-type de 2.
+
+**Prédiction.** Beaucoup d’étudiants prédisent que Student rejettera plus souvent, puisque son hypothèse est violée. Notez votre propre prédiction.
+
+**Résultat.** Student ne rejette que dans `r pc(tx(2,1))` des cas ; Welch dans `r pc(tx(2,2))`. Student n’est pas « trop permissif » : il est **trop conservateur**. Il rejette beaucoup moins qu’annoncé.
+
+## Étape 3 — le petit groupe est plus dispersé {#sec-mc01-e3}
+
+**Paramètres.** Configuration S5 : on inverse la relation. Le petit groupe (20) a l’écart-type de 2 ; le grand groupe (60), l’écart-type de 1.
+
+**Résultat.** Student rejette maintenant dans `r pc(tx(3,1))` des études, plus de trois fois le niveau annoncé ; Welch reste à `r pc(tx(3,2))` (@fig-mc01-graph). La marge de Welch (± 1,4 pt) recouvre 5 % ; celle de Student (± 2,3 pt) en est très loin.
+
+![Taux de rejet de l’étape 3. Les losanges (référence de 20 000 répétitions) confirment l’écart.](../images/graphique_mc01.png){#fig-mc01-graph}
+
+## Comparer les trois étapes {#sec-mc01-comparer}
+
+Le tableau de comparaison réunit les trois résultats :
+
+```{r}
+#| label: tbl-mc01
+#| tbl-cap: "Taux de rejet de MC01 sous H₀ vraie, dans les trois étapes du parcours (1 000 répétitions par étape)."
+tab_etapes(R, "MC01", "taux")
+```
+
+La lecture est nette. Welch reste proche de 5 % dans toutes les conditions. Student, lui, change de comportement selon **quel groupe porte la plus grande variance** : conservateur quand c’est le grand groupe, libéral quand c’est le petit.
+
+## Comprendre le mécanisme {#sec-mc01-mecanisme}
+
+Pourquoi ce renversement ? La variance commune de Student est une moyenne des deux variances, **pondérée par les effectifs**. Le grand groupe y pèse trois fois plus que le petit.
+
+- En S5, le grand groupe a la petite variance. La variance commune est donc tirée vers le bas, et l’erreur-type de Student vaut environ `r v(s5["student"], 2)`, alors que l’erreur-type réelle de la différence des moyennes vaut `r v(s5["vraie"], 2)`. Student sous-estime l’incertitude d’environ `r round(100 * (1 - s5["student"] / s5["vraie"]))` % ; ses statistiques t sont gonflées et il rejette trop souvent.
+- En S4, c’est l’inverse : l’erreur-type de Student vaut environ `r v(s4["student"], 2)` au lieu de `r v(s4["vraie"], 2)`. Il surestime l’incertitude, ses t sont trop petits et il rejette trop rarement.
+
+Welch n’a pas ce problème, car il calcule l’erreur-type directement à partir des deux variances séparées, $\sqrt{s_1^2/n_1 + s_2^2/n_2}$.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** L’inégalité des variances, à elle seule, ne suffit pas à dérégler Student : avec des groupes de même taille, il reste correct. C’est la **combinaison** de variances inégales et d’effectifs inégaux qui le dérègle, et le sens de l’erreur dépend de quel groupe est le plus dispersé. Comme Welch est bien calibré dans tous les cas, il constitue un choix par défaut sûr.
+:::
+
+## Vérifier et faire le bilan {#sec-mc01-bilan}
+
+Répondez aux questions de l’encadré **Vérifier votre compréhension**, puis comparez vos prédictions aux résultats. Un bilan possible pour l’étape 2 :
+
+> J’avais prédit que Student rejetterait plus souvent, parce que son hypothèse d’égalité des variances est violée. J’ai observé l’inverse : `r pc(tx(2,1))` de rejets. La violation n’a pas un effet fixe ; elle dépend de la façon dont la variance commune pondère les groupes. Ici, la grande variance du grand groupe gonfle l’erreur-type, ce qui rend Student conservateur.
+
+Pour aller plus loin, passez en **exploration libre** et essayez la configuration S3 : variances inégales, mais groupes de même taille. Prédisez d’abord : Student sera-t-il déréglé ?
+
+## Exercices {#sec-ex5}
+
+::: {.callout-note icon=false}
+## Exercice 5.1
+Un test conservateur, qui rejette seulement 0,5 % du temps sous H₀, semble sans danger : il commet peu de faux positifs. Quel inconvénient présente-t-il lorsque l’effet n’est pas nul ? Vérifiez votre réponse dans le laboratoire en choisissant une différence réelle non nulle en configuration S4.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 5.2
+En exploration libre, lancez la configuration S3 (groupes de 30, écarts-types 1 et 2). Comparez Student et Welch, puis expliquez le résultat à l’aide du mécanisme décrit au @sec-mc01-mecanisme.
+:::

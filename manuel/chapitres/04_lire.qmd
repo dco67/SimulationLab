@@ -1,0 +1,137 @@
+# Lire les résultats {#sec-lire}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+```
+
+Chaque expérience produit un petit nombre d’**indicateurs**, toujours les mêmes. Ce chapitre les définit une fois pour toutes. Retenez surtout la question à laquelle chacun répond : c’est elle qui guide la lecture.
+
+## Étude, répétition, effectif {#sec-etude}
+
+- **n** est l’**effectif** : le nombre de participants ou d’observations dans **une** étude simulée.
+- **B** est le **nombre de répétitions** : le nombre d’études artificielles produites. Dans quelques expériences, une répétition est une famille de tests (MC03) ou un ensemble d’études (MC20, méta-analyse), mais l’idée reste la même.
+
+Tous les indicateurs ci-dessous sont des résumés **sur les B répétitions**. Ils décrivent la méthode, pas une étude particulière.
+
+## Cible, moyenne et biais {#sec-biais}
+
+> *Question : la méthode vise-t-elle juste, en moyenne ?*
+
+La **cible** est la valeur de population que la méthode cherche à retrouver : une moyenne, un effet, une corrélation. La simulation la connaît puisqu’elle l’a fixée. La **moyenne** du tableau est la moyenne des B estimations. Le **biais** est leur différence :
+
+$$\text{biais} = \text{moyenne des estimations} - \text{cible}.$$
+
+Un biais nul signifie que la méthode ne se trompe pas *systématiquement* dans une direction. Cela ne veut pas dire qu’elle est précise : chaque estimation peut s’écarter beaucoup de la cible, pourvu que les écarts se compensent.
+
+## Dispersion et RMSE {#sec-rmse}
+
+> *Question : de combien la méthode se trompe-t-elle, typiquement, dans une étude ?*
+
+L’**écart-type** des estimations mesure leur dispersion d’une répétition à l’autre. La **RMSE** (*root mean squared error*, racine de l’erreur quadratique moyenne) combine biais et dispersion :
+
+$$\text{RMSE} = \sqrt{\text{moyenne de } (\text{estimation} - \text{cible})^2} \approx \sqrt{\text{biais}^2 + \text{écart-type}^2}.$$
+
+Elle s’exprime dans l’unité de la cible et répond directement à la question pratique : « en moyenne, à quelle distance de la vérité tombe mon estimation ? ». Une méthode légèrement biaisée mais très stable peut avoir une RMSE plus faible qu’une méthode sans biais mais très dispersée. L’expérience MC40 (@sec-serie5) en donne un exemple frappant.
+
+## Intervalles : couverture et largeur {#sec-couverture}
+
+> *Question : l’intervalle tient-il sa promesse, et à quel prix ?*
+
+Dans chaque étude, la méthode construit un intervalle de confiance, ici à 95 %. La **couverture** est la proportion des B intervalles qui **contiennent la cible**. Une procédure fiable a une couverture proche de 95 %.
+
+- Une couverture **inférieure** (par exemple 80 %) signifie que l’intervalle est trop optimiste : il annonce plus de certitude qu’il n’en a.
+- Une couverture **supérieure** (par exemple 99 %) signifie qu’il est trop prudent : il reste valide, mais gaspille de la précision.
+
+La **largeur moyenne** mesure ce prix. Un intervalle étroit n’est utile que si sa couverture est acceptable. Lisez toujours couverture et largeur **ensemble**.
+
+::: {.callout-important appearance="simple"}
+**La couverture décrit la procédure, pas un intervalle particulier.** Une fois votre intervalle calculé, il contient la vraie valeur ou ne la contient pas. Le « 95 % » qualifie la méthode qui l’a produit : sur un grand nombre d’études, 95 % de ses intervalles contiennent la vérité.
+:::
+
+## Taux de rejet : erreur de type I et puissance {#sec-rejet}
+
+> *Question : le test se trompe-t-il trop souvent, et détecte-t-il l’effet quand il existe ?*
+
+Le **taux de rejet** est la proportion des B études où le test rejette son hypothèse nulle. Sa signification dépend de la vérité fixée par la simulation :
+
+| Si, dans la simulation… | le taux de rejet mesure… | valeur souhaitée |
+|:------------------------|:------------------------|:-----------------|
+| l’hypothèse nulle est **vraie** | l’**erreur de type I** (faux positifs) | proche du seuil, 5 % |
+| l’hypothèse nulle est **fausse** | la **puissance** (détection de l’effet) | élevée, souvent ≥ 80 % |
+
+: Les deux lectures du taux de rejet. {#tbl-rejet}
+
+Avant de lire un taux de rejet, regardez donc toujours l’encadré descriptif : l’effet simulé est-il nul ou non ? Dans MC01, les moyennes sont égales : un taux de 17 % n’est pas une bonne puissance, c’est un **excès de faux positifs**.
+
+## Validité, taux d’autres décisions {#sec-validite}
+
+Certaines méthodes échouent dans quelques répétitions : un modèle ne converge pas, une variance estimée est négative, une matrice n’est pas inversible. La colonne **validité** donne la proportion d’études où la méthode a produit un résultat utilisable ; les autres indicateurs sont calculés sur ces études valides. Une valeur non définie, notée « — », n’est **pas** zéro.
+
+D’autres expériences utilisent des indicateurs propres à leur question : pourcentage de décisions d’équivalence (MC26), pourcentage de nombres de facteurs correctement retenus (MC31), pourcentage d’intervalles non bornés (MC44)… La rubrique **Notions et aide** de chaque expérience les définit.
+
+## La marge d’erreur Monte-Carlo {#sec-marge}
+
+> *Question : mon propre chiffre est-il assez précis pour conclure ?*
+
+Votre simulation n’utilise qu’un nombre fini de répétitions. Si vous la relancez avec une autre graine, vous obtiendrez un chiffre un peu différent. Cette variabilité s’appelle l’**erreur Monte-Carlo**. Le laboratoire l’affiche partout :
+
+- entre parenthèses dans la lecture immédiate, par exemple « 17,00 % (± 2,3 pt) » ;
+- sous forme de traits verticaux autour des points dans les graphiques ;
+- sous forme d’intervalle « IC [14,72 % ; 19,47 %] » dans les tableaux détaillés.
+
+Pour un pourcentage *p* estimé sur B répétitions, la marge à 95 % vaut environ
+
+$$\pm\, 1{,}96\sqrt{\frac{p(1-p)}{B}}.$$
+
+Avec B = 1 000 et p = 5 %, elle vaut ± `r v(100*marge(.05,1000),1)` point ; avec B = 200, elle monte à ± `r v(100*marge(.05,200),1)` points. **Un écart plus petit que la marge peut s’expliquer par le seul hasard de la simulation.** Inversement, un écart nettement plus grand reflète une vraie propriété de la méthode.
+
+::: {.callout-tip appearance="simple"}
+**Une règle simple.** Avant de conclure qu’une méthode « dépasse » le seuil de 5 %, vérifiez que la marge ne recouvre pas 5 %. Welch à 5,7 % (± 1,4 pt) est compatible avec 5 % ; Student à 17,0 % (± 2,3 pt) ne l’est certainement pas.
+:::
+
+Pour comparer **deux méthodes** appliquées aux mêmes échantillons, le laboratoire calcule en plus une **erreur Monte-Carlo appariée** de leur différence, plus petite que les marges séparées. Elle apparaît dans le commentaire « Comprendre vos résultats » (@fig-details).
+
+## Théorie, référence et votre simulation {#sec-reference}
+
+Trois sources de valeurs coexistent dans les résultats :
+
+1. **La théorie**, lorsqu’une formule exacte existe : la puissance d’un test t, la corrélation atténuée par la fidélité, etc.
+2. **La référence** : une simulation indépendante de très grande taille, exécutée une fois pour toutes avec les mêmes paramètres. Elle est très précise, sans être une vérité exacte.
+3. **Votre simulation** : plus petite, donc plus bruitée, mais exécutée par vous.
+
+Si votre résultat s’écarte de la référence de plus que votre marge, relancez avec une autre graine ou plus de répétitions : un tel écart doit rester rare.
+
+## Les graphiques {#sec-graphiques}
+
+Trois types de graphiques reviennent dans tout le laboratoire.
+
+**Les diagrammes de points** (@fig-points) représentent un taux (couverture, rejet, décision) pour chaque méthode. Chaque point coloré est votre résultat, entouré de traits qui marquent sa marge Monte-Carlo. Le losange blanc, décalé à droite, est la référence, lorsqu’elle existe pour la configuration choisie. La ligne pointillée horizontale indique la valeur visée (95 % de couverture, 5 % de rejet), rappelée en haut à droite. Quand les valeurs sont proches, l’axe vertical est agrandi, ce que signale la mention « Échelle verticale agrandie » : lisez alors les graduations avant de juger de la taille d’un écart.
+
+![Diagramme de points : couverture des trois intervalles de MC04, étape 3.](../images/mc04_plot_couverture.png){#fig-points}
+
+**Les diagrammes en barres groupées** (@fig-barres) apparaissent quand plusieurs indicateurs sont présentés pour chaque méthode, par exemple le biais en pourcentage, la couverture et le rejet. Les traits noirs au sommet des barres sont, là encore, les marges Monte-Carlo.
+
+![Barres groupées : couverture et rejet des méthodes de MC13, étape 3.](../images/mc13_plot_a_taux.png){#fig-barres}
+
+**Les boîtes à moustaches** (@fig-boites) montrent la distribution complète des B estimations, souvent exprimées en écart à la cible. La ligne épaisse est la médiane, la boîte contient la moitié centrale des estimations, et les points isolés sont des valeurs extrêmes. Une boîte centrée sur 0 indique l’absence de biais ; une boîte étroite indique une faible dispersion.
+
+![Boîtes à moustaches : estimation moins cible pour MC40, étape 2. L’estimateur bayésien est très stable, mais décalé loin de 0.](../images/mc40_plot_f_est.png){#fig-boites}
+
+## Exercices {#sec-ex4}
+
+::: {.callout-note icon=false}
+## Exercice 4.1
+Une méthode obtient une couverture de 93,8 % sur B = 500 répétitions. Calculez la marge Monte-Carlo à 95 %. Peut-on conclure que la méthode sous-couvre ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 4.2
+Dans la @fig-boites, laquelle des deux méthodes a la plus petite dispersion ? Laquelle a le plus petit biais ? Sans calcul, laquelle vous semble avoir la plus petite RMSE ? Vérifiez ensuite dans le @sec-serie5.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 4.3
+Dans une simulation où l’effet vrai vaut 0,3, un test rejette dans 62 % des études. Que mesure ce taux ? Que mesurerait-il si l’effet vrai valait 0 ?
+:::

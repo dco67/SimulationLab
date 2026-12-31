@@ -1,0 +1,87 @@
+# Série I — Propriétés des méthodes {#sec-serie1}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+co <- function(i, m) pc(val(R, "MC04", i, "couverture", m))
+la <- function(i, m) v(val(R, "MC04", i, "largeur_moyenne", m), 2)
+```
+
+La première série rassemble les dix expériences fondatrices du laboratoire. Elles portent sur les outils que tout cours d’inférence enseigne : test t, intervalle de confiance, bootstrap, puissance, comparaisons multiples, corrélation, régression. Chacune met à l’épreuve une **promesse** de ces outils — un taux d’erreur, une couverture, une puissance — et la confronte à des conditions moins idéales que celles des manuels.
+
+## Les expériences de la série {#sec-liste1}
+
+```{r}
+#| label: tbl-serie1
+#| tbl-cap: "Les expériences de la série I."
+tab_serie("I")
+```
+
+## Exemple guidé : MC04, couverture des intervalles de confiance {#sec-mc04}
+
+**Situation.** Un sondage estime une moyenne inconnue. La procédure annonce un intervalle de confiance à 95 %. Contient-elle effectivement la vraie moyenne dans 95 % des sondages répétés ?
+
+L’expérience compare trois intervalles calculés sur les mêmes échantillons :
+
+- **t — s estimé** : l’intervalle habituel, $\bar x \pm t_{n-1}\, s/\sqrt n$ ;
+- **z — s estimé** : le même avec le quantile normal 1,96 au lieu du quantile t, une erreur fréquente ;
+- **z — σ connu** : l’intervalle idéal, qui utilise le vrai écart-type de la population. Il sert de **référence théorique**, car aucun chercheur ne connaît σ.
+
+Graines utilisées : 20261241, 20261242, 20261243.
+
+### Étape 1 — population normale, n = 10 {.unnumbered}
+
+Les trois intervalles se comportent comme prévu par la théorie. L’intervalle t couvre `r co(1,1)` des fois, l’intervalle z avec σ connu `r co(1,3)`. Seul l’intervalle z avec s estimé sous-couvre (`r co(1,2)`) : avec 10 observations, le quantile 1,96 ignore l’incertitude sur s. C’est exactement ce que corrige le quantile t, qui vaut 2,26 pour 9 degrés de liberté.
+
+### Étape 2 — population lognormale, n = 10 {.unnumbered}
+
+La population est maintenant fortement asymétrique, avec une longue queue à droite. L’intervalle t ne couvre plus que `r co(2,1)` des fois. Pourtant, l’intervalle z avec σ connu reste correct (`r co(2,3)`). La différence entre les deux est instructive : ce n’est pas la moyenne $\bar x$ qui pose problème, mais **l’estimation de l’écart-type**.
+
+### Étape 3 — population lognormale, n = 100 {.unnumbered}
+
+Avec dix fois plus d’observations, l’intervalle t remonte à `r co(3,1)`, mais reste loin de 95 %. La forte asymétrie se corrige lentement : le théorème central limite agit, mais pas aussi vite qu’on le croit souvent.
+
+```{r}
+#| label: tbl-mc04
+#| tbl-cap: "Couverture des trois intervalles de MC04 (1 000 répétitions par étape)."
+tab_etapes(R, "MC04", "couverture")
+```
+
+![Couverture des trois intervalles à l’étape 3. Seul l’intervalle avec σ connu atteint 95 %.](../images/mc04_plot_couverture.png){#fig-mc04-couv}
+
+### Le mécanisme {.unnumbered}
+
+Dans une population lognormale, la plupart des observations sont petites, et quelques-unes sont très grandes. Un petit échantillon contient souvent **aucune** de ces grandes valeurs : sa moyenne est alors trop basse, **et** son écart-type aussi. L’intervalle est à la fois mal centré et trop étroit, et il manque la vraie moyenne par en dessous. Les deux erreurs vont dans le même sens et se cumulent.
+
+Le tableau détaillé le confirme : à l’étape 2, les `r 1000 - round(1000*val(R,"MC04",2,"couverture",1))` intervalles t qui manquent la moyenne la manquent **tous** par en dessous. La largeur moyenne raconte la même histoire : `r la(2,1)` pour l’intervalle t, contre `r la(2,3)` pour l’intervalle idéal.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** La couverture nominale d’un intervalle est une propriété **conditionnelle** : elle suppose une population normale, ou un échantillon assez grand pour que l’approximation tienne. Sous forte asymétrie, « assez grand » peut signifier plusieurs centaines d’observations. Un intervalle étroit n’a de valeur que si sa couverture est acceptable.
+:::
+
+## Les autres expériences de la série {#sec-autres1}
+
+```{r}
+#| results: asis
+autres("I", "MC04")
+```
+
+Dans toutes ces expériences, l’étape 1 joue le rôle de contrôle. Repérez à chaque fois quelle condition l’étape 2 dégrade, et si l’étape 3 (souvent un effectif plus grand) suffit à réparer le problème.
+
+## Exercices {#sec-ex7}
+
+::: {.callout-note icon=false}
+## Exercice 7.1
+Réalisez le parcours de MC05 (bootstrap). Le bootstrap percentile corrige-t-il la sous-couverture observée avec l’intervalle t dans MC04 ? Comparez couverture **et** largeur.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 7.2
+Réalisez le parcours de MC07 (arrêt optionnel). Que devient l’erreur de type I lorsque le chercheur s’autorise cinq, puis dix analyses intermédiaires ? Pourquoi la correction de Bonferroni rend-elle le test conservateur ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 7.3
+Dans MC06 (puissance), à l’étape 2, la puissance simulée avec 64 participants par groupe est proche de 80 %. Expliquez pourquoi on obtient exactement cette valeur, en vous rappelant la règle de calcul habituelle pour d = 0,5.
+:::

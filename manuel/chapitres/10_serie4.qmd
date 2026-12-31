@@ -1,0 +1,92 @@
+# Série IV — Psychométrie et analyse multivariée {#sec-serie4}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC31", i, k, m)
+```
+
+La quatrième série porte sur la **mesure** : fidélité d’un score, structure factorielle d’un questionnaire, corrélations entre items ordinaux, invariance entre groupes, ajustement d’un modèle d’équations structurelles. Dans ces domaines, la cible n’est plus une moyenne observable, mais une **grandeur latente** : un facteur, une corrélation entre variables continues sous-jacentes, une fidélité. La simulation est précieuse, car elle seule connaît cette grandeur.
+
+Ces expériences demandent plus de calcul que les autres ; le parcours guidé utilise souvent 200 répétitions. Les marges Monte-Carlo sont donc plus larges : tenez-en compte.
+
+## Les expériences de la série {#sec-liste4}
+
+```{r}
+#| label: tbl-serie4
+#| tbl-cap: "Les expériences de la série IV."
+tab_serie("IV")
+```
+
+## Exemple guidé : MC31, combien de facteurs retenir ? {#sec-mc31}
+
+**Situation.** Une équipe construit un questionnaire de 12 items. Dans la population simulée, les items mesurent **trois facteurs**, à raison de quatre items par facteur. L’équipe ne le sait pas et doit décider combien de dimensions retenir. Trois critères classiques, tous appliqués aux valeurs propres de l’analyse en composantes principales (ACP), sont comparés :
+
+- **Kaiser** : retenir les composantes dont la valeur propre dépasse 1 ;
+- **Analyse parallèle** : retenir les composantes dont la valeur propre dépasse le 95^e^ centile des valeurs propres obtenues sur des données sans structure ;
+- **MAP de Velicer** : retenir le nombre de composantes qui minimise la corrélation partielle moyenne au carré entre items.
+
+L’indicateur principal est le **pourcentage de répétitions où le critère retient exactement trois facteurs**. Le tableau détaillé indique aussi les pourcentages de sous-extraction et de sur-extraction. Graines : 20261271, 20261272, 20261273.
+
+### Étape 1 — saturations fortes (λ = 0,75 ; n = 100) {.unnumbered}
+
+Les items sont de bons indicateurs de leur facteur. Les trois critères retrouvent trois facteurs dans `r pc(g(1,"correct",1),0)` des répétitions. Quand la structure est nette, tous les critères s’accordent.
+
+### Étape 2 — saturations faibles (λ = 0,45 ; n = 100) {.unnumbered}
+
+Avec des saturations de 0,45, chaque facteur n’explique qu’environ 20 % de la variance de ses items. Les critères divergent alors complètement :
+
+- Kaiser retient le bon nombre dans `r pc(g(2,"correct",1))` des cas seulement ; il **sur-extrait** presque toujours (`r pc(g(2,"sur",1))` des cas), avec en moyenne `r v(g(2,"moyenne",1),1)` composantes ;
+- l’analyse parallèle a raison dans `r pc(g(2,"correct",2))` des cas et, quand elle se trompe, elle **sous-extrait** ;
+- MAP ne retrouve jamais trois facteurs : il conclut presque toujours à l’absence de structure (`r v(g(2,"moyenne",3),2)` composante en moyenne).
+
+### Étape 3 — plus de données (λ = 0,45 ; n = 800) {.unnumbered}
+
+Avec 800 participants, l’analyse parallèle retrouve trois facteurs dans `r pc(g(3,"correct",2),0)` des cas et Kaiser dans `r pc(g(3,"correct",1))`. MAP, lui, ne change pas : `r pc(g(3,"correct",3),0)`.
+
+```{r}
+#| label: tbl-mc31
+#| tbl-cap: "Pourcentage de répétitions où le critère retient exactement trois facteurs (200 répétitions par étape)."
+tab_etapes(R, "MC31", "correct")
+```
+
+![Pourcentages de décisions correctes, de sous-extraction et de sur-extraction à l’étape 2.](../images/mc31_plot_e.png){#fig-mc31}
+
+### Le mécanisme {.unnumbered}
+
+Les trois critères ne se trompent pas pour la même raison.
+
+**Kaiser** compare chaque valeur propre à 1, la variance d’un item isolé. Mais dans un petit échantillon, même des données sans aucune structure produisent des premières valeurs propres supérieures à 1, par simple fluctuation. Kaiser prend ce bruit pour de la structure : il sur-extrait. Avec 800 personnes, les fluctuations diminuent et le critère s’améliore.
+
+**L’analyse parallèle** corrige exactement ce défaut : elle compare chaque valeur propre à ce que produirait le hasard **avec le même effectif et le même nombre d’items**. Elle devient alors prudente : quand un facteur est faible, sa valeur propre peut rester sous le seuil du hasard, d’où la sous-extraction avec 100 personnes. Avec 800, le signal dépasse nettement le bruit.
+
+**MAP** repose sur une autre logique : il cherche le nombre de composantes après lequel les corrélations partielles entre items cessent de diminuer. Quand les saturations sont faibles, les corrélations entre items sont toutes petites dès le départ, et extraire une composante ne les réduit pas assez : le minimum est atteint à zéro composante. Ce comportement n’est pas une erreur de calcul ; c’est une limite connue de MAP, qui tend à sous-extraire lorsque les saturations sont faibles. Il ne dépend pas de l’effectif, puisqu’il tient à la structure même des corrélations.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** Aucun critère de rétention n’est infaillible. L’analyse parallèle est la plus fiable des trois dans la plupart des situations, mais avec des saturations faibles elle exige un effectif important. Croisez toujours plusieurs critères et examinez l’interprétabilité des facteurs retenus.
+:::
+
+## Les autres expériences de la série {#sec-autres4}
+
+```{r}
+#| results: asis
+autres("IV", "MC31")
+```
+
+## Exercices {#sec-ex10}
+
+::: {.callout-note icon=false}
+## Exercice 10.1
+À l’étape 2 de MC31, Kaiser et l’analyse parallèle se trompent dans des directions opposées. Pour un chercheur, laquelle des deux erreurs vous paraît la plus grave ? Justifiez.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 10.2
+Réalisez le parcours de MC32 (corrélations ordinales). La corrélation latente vaut 0,8. Que devient la corrélation de Pearson calculée sur les codes 1, 2… quand on passe de cinq catégories à deux catégories déséquilibrées ? La corrélation polychorique est-elle affectée ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 10.3
+Dans MC31, en exploration libre, gardez λ = 0,45 et n = 100, et modifiez le nombre de facteurs. Le comportement des trois critères change-t-il ?
+:::

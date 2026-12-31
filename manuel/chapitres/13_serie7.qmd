@@ -1,0 +1,86 @@
+# Série VII — Pièges avancés {#sec-serie7}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC46", i, k, m)
+rf <- function(i, k, m) R$MC46[[i]]$ref_camp[[k]][m]
+```
+
+La dernière série rassemble des pièges que l’on rencontre dans des analyses plus avancées : séries chronologiques, modèles de survie, sélection de variables par pénalisation, médiation avec confusion, effets d’interaction en régression logistique. Ces pièges ont un point commun : l’analyse **tourne sans erreur**, le logiciel produit des coefficients, des erreurs-types et des valeurs *p* parfaitement plausibles, et pourtant la conclusion est fausse. Seule une expérience où la vérité est connue permet de les démasquer.
+
+## Les expériences de la série {#sec-liste7}
+
+```{r}
+#| label: tbl-serie7
+#| tbl-cap: "Les expériences de la série VII."
+tab_serie("VII")
+```
+
+## Exemple guidé : MC46, régressions fallacieuses {#sec-mc46}
+
+**Situation.** Deux mesures sont relevées chaque jour pendant 200 jours. Elles proviennent de deux processus **indépendants** : la pente vraie de l’une sur l’autre est nulle, et chaque rejet est un faux positif. Mais chaque série est **persistante** : sa valeur d’aujourd’hui dépend de celle d’hier, avec un coefficient φ. Trois analyses sont comparées :
+
+- **Niveaux — MCO** : la régression ordinaire d’une série sur l’autre, telle quelle ;
+- **Premières différences** : la même régression sur les variations d’un jour à l’autre ($y_t - y_{t-1}$) ;
+- **Préblanchiment connu** : la régression sur les innovations $y_t - \varphi\, y_{t-1}$, en utilisant la vraie valeur de φ, connue dans la simulation.
+
+Graines : 20261301, 20261302, 20261303.
+
+### Étape 1 — séries sans persistance (φ = 0) {.unnumbered}
+
+Les observations successives sont indépendantes. La régression en niveaux est bien calibrée : `r pc(g(1,"taux_rejet",1))` de rejets. Le préblanchiment, qui ne change rien quand φ = 0, donne `r pc(g(1,"taux_rejet",3))`. Plus surprenant, les premières différences rejettent trop souvent : `r pc(g(1,"taux_rejet",2))` (référence : `r pc(rf(1,"taux_rejet",2))`). Différencier une série qui n’en avait pas besoin **crée** de l’autocorrélation : la corrélation entre résidus successifs vaut alors environ `r v(g(1,"resid_r1",2),2)`.
+
+### Étape 2 — forte persistance (φ = 0,9) {.unnumbered}
+
+La régression en niveaux rejette maintenant dans `r pc(g(2,"taux_rejet",1))` des cas : près d’une étude sur deux « découvre » une relation entre deux séries indépendantes. Sa couverture tombe à `r pc(g(2,"couverture",1))`. La corrélation entre résidus successifs atteint `r v(g(2,"resid_r1",1),2)`. Les premières différences (`r pc(g(2,"taux_rejet",2))`) et le préblanchiment (`r pc(g(2,"taux_rejet",3))`) sont bien plus proches du seuil. Avec 200 répétitions, la marge Monte-Carlo atteint ± 3 points ; la référence, beaucoup plus précise, donne `r pc(rf(2,"taux_rejet",2))` et `r pc(rf(2,"taux_rejet",3))`.
+
+### Étape 3 — marches aléatoires (φ = 1) {.unnumbered}
+
+Chaque série accumule ses chocs sans jamais revenir vers une moyenne. La régression en niveaux rejette dans `r pc(g(3,"taux_rejet",1))` des cas. Les premières différences et le préblanchiment, qui sont ici exactement la même opération, rejettent dans `r pc(g(3,"taux_rejet",2))` des cas.
+
+```{r}
+#| label: tbl-mc46
+#| tbl-cap: "Taux de rejet de l’hypothèse de pente nulle entre deux séries indépendantes (200 répétitions par étape). Tous les rejets sont des faux positifs."
+tab_etapes(R, "MC46", "taux_rejet")
+```
+
+```{r}
+#| label: tbl-mc46-r1
+#| tbl-cap: "Autocorrélation d’ordre 1 des résidus de chaque régression."
+tab_etapes(R, "MC46", "resid_r1", d = 2)
+```
+
+![Couverture et rejet des trois analyses à l’étape 3 (marches aléatoires).](../images/mc46_plot_h_rates.png){#fig-mc46}
+
+### Le mécanisme {.unnumbered}
+
+L’erreur-type de la régression ordinaire suppose que les résidus sont **indépendants** d’une observation à l’autre. Avec 200 jours de données persistantes, cette hypothèse est fausse : chaque observation apporte beaucoup moins d’information nouvelle que ne le croit la formule. Le **nombre effectif d’observations** est bien inférieur à 200, l’erreur-type est trop petite, et les statistiques t sont gonflées.
+
+Pire : deux marches aléatoires indépendantes dérivent chacune de leur côté, en formant de longues tendances. Sur une période donnée, il est très fréquent que ces tendances aillent dans le même sens, ou dans des sens opposés, ce qui produit une forte corrélation apparente. C’est la **régression fallacieuse** décrite par Granger et Newbold dans les années 1970. Augmenter la durée d’observation n’arrange rien : le taux de faux positifs **augmente** avec la longueur des séries.
+
+Les premières différences et le préblanchiment éliminent la persistance avant la régression. Ils fonctionnent, mais à condition de correspondre à la structure réelle des données : différencier des séries qui ne sont pas persistantes crée un nouveau problème, comme le montre l’étape 1.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** Une corrélation entre deux séries chronologiques n’est pas interprétable tant qu’on n’a pas examiné leur persistance. Avant de régresser des niveaux l’un sur l’autre, vérifiez l’autocorrélation des résidus. Une autocorrélation forte est le signal d’alarme d’une régression fallacieuse.
+:::
+
+## Les autres expériences de la série {#sec-autres7}
+
+```{r}
+#| results: asis
+autres("VII", "MC46")
+```
+
+## Exercices {#sec-ex13}
+
+::: {.callout-note icon=false}
+## Exercice 13.1
+Dans MC46, en exploration libre, gardez φ = 1 et faites passer la longueur des séries de 50 à 500. Que devient le taux de rejet de la régression en niveaux ? Expliquez ce résultat contre-intuitif.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 13.2
+Réalisez le parcours de MC50 (risques concurrents). La cible est l’incidence réelle de la cause 1 au temps 2. Comparez l’estimateur de Kaplan–Meier, qui traite les décès d’autres causes comme des censures, et l’estimateur d’Aalen–Johansen. Lequel surestime l’incidence quand un événement concurrent existe, et pourquoi ?
+:::

@@ -1,0 +1,90 @@
+# Visite du laboratoire {#sec-visite}
+
+Ce chapitre fait le tour de l’écran. Ouvrez le laboratoire à l’adresse [shiny.dcstats.org/SimulationLab](https://shiny.dcstats.org/SimulationLab/) et suivez la description. Aucun logiciel n’est requis sur votre ordinateur : les calculs s’effectuent sur le serveur, et un navigateur récent suffit.
+
+## Vue d’ensemble {#sec-vue}
+
+L’écran se divise en deux colonnes (@fig-accueil).
+
+- **À gauche, le panneau « Votre expérience »** : c’est là que vous choisissez l’expérience, le mode de travail, les paramètres, votre prédiction et le nombre de répétitions, puis que vous lancez la simulation.
+- **À droite, la zone de travail** : la question de l’expérience, le parcours guidé, puis, après chaque simulation, la lecture du résultat, le tableau de comparaison, les graphiques et les questions de vérification.
+
+En haut à droite, deux liens ouvrent un nouvel onglet : **Guide de l’étudiant** (le présent guide) et **Collection de référence**, qui rassemble les études de référence de chaque expérience.
+
+![L’écran d’accueil, ouvert sur l’expérience MC01 en parcours guidé.](../images/ecran_accueil.png){#fig-accueil}
+
+## Le panneau des paramètres {#sec-panneau}
+
+Le panneau de gauche se lit de haut en bas, dans l’ordre où vous l’utiliserez (@fig-panneau).
+
+::: {layout="[38,62]"}
+![Le panneau « Votre expérience » (MC01, parcours guidé).](../images/panneau_parametres.png){#fig-panneau}
+
+::: {}
+**Choisir une expérience.** Le menu donne accès aux cinquante expériences, de MC01 à MC50, chacune désignée par son code et un titre court. L’annexe A en donne la liste complète.
+
+**Mode d’exploration.** *Parcours guidé* propose trois configurations prêtes à l’emploi et enregistre vos résultats pour les comparer ; *Exploration libre* vous laisse régler chaque paramètre à votre guise (@sec-libre).
+
+**Paramètres de l’expérience.** Viennent ensuite les réglages propres à l’expérience : ici, la configuration des deux groupes et la différence réelle des moyennes. Ils changent d’une expérience à l’autre.
+
+**Encadré descriptif.** L’encadré grisé résume la population simulée : effectifs, écarts-types, forme des distributions. Il se met à jour quand vous changez un paramètre. Lisez-le toujours : c’est la « vérité » que la simulation connaît et que les méthodes ignorent.
+
+**Votre prédiction.** Avant de simuler, vous indiquez ce que vous attendez. En parcours guidé, la prédiction est **obligatoire** ; en exploration libre, elle reste facultative mais fortement conseillée (@sec-predire).
+
+**Nombre de répétitions.** C’est **B**, le nombre d’études artificielles. Le parcours guidé fixe une valeur adaptée à chaque expérience ; en exploration libre, vous pouvez la changer.
+
+**Options de reproduction.** Ce volet replié contient la **graine** du générateur aléatoire (@sec-graine).
+
+**Lancer la simulation.** Le bouton déclenche le calcul. Selon l’expérience et B, il dure d’une fraction de seconde à quelques dizaines de secondes.
+:::
+:::
+
+## La question de l’expérience {#sec-question}
+
+Le premier encadré de la zone de travail énonce **la question** que pose l’expérience, suivie d’une consigne de départ (@fig-question). Pour MC01 : « L’inégalité des variances change-t-elle les conclusions ? ». Toute l’expérience vise à répondre à cette question ; gardez-la en tête du début à la fin.
+
+![La question de l’expérience MC01 et sa consigne de départ.](../images/question_mc01.png){#fig-question}
+
+## Le parcours guidé {#sec-parcours-guide}
+
+En mode *Parcours guidé*, l’encadré suivant présente l’expérience en quatre éléments (@fig-parcours) :
+
+1. **La situation** : un court scénario de recherche qui donne un sens concret à la question. Pour MC01, deux classes passent le même examen.
+2. **L’objectif** : ce que vous devez être capable de distinguer ou d’expliquer à la fin.
+3. **Les consignes de travail** : comment enregistrer les résultats et combien de répétitions le parcours utilise.
+4. **Les trois étapes** : trois configurations choisies pour faire apparaître le phénomène. Chacune a un titre, une consigne courte, un bouton **Appliquer les paramètres** et un état (*À simuler* ou *Résultat enregistré*). Une fois l’étape enregistrée, le bouton devient **Rejouer les paramètres**.
+
+![L’encadré du parcours guidé de MC01, avec ses trois étapes.](../images/parcours_mc01.png){#fig-parcours}
+
+Le compteur « 0 sur 3 configurations enregistrées » suit votre progression. Notez la remarque au bas de l’encadré : **appliquer** une étape ne lance aucun calcul. Le bouton règle seulement les paramètres du panneau de gauche ; c’est à vous d’ajouter votre prédiction et de lancer la simulation.
+
+::: {.callout-tip appearance="simple"}
+**Les trois étapes forment un raisonnement.** L’étape 1 est presque toujours une **situation de contrôle**, où la méthode devrait fonctionner. Les étapes 2 et 3 modifient **un seul aspect** à la fois : on dégrade une condition, puis on fait varier un autre facteur (souvent l’effectif) pour voir si le problème persiste. C’est la logique d’une expérience bien conçue : comparer des conditions qui ne diffèrent que sur un point.
+:::
+
+## Le bouton « Notions et aide » {#sec-aide}
+
+Le bouton **Notions et aide** ouvre une fenêtre en deux parties (@fig-aide).
+
+- **Pour cette expérience** rappelle les notions nécessaires : l’hypothèse nulle et l’erreur de type I pour MC01, la couverture et la largeur pour MC04, etc. Lisez-les avant votre première simulation.
+- **Comment lire le laboratoire** est un glossaire commun à toutes les expériences : étude et répétition, cible et moyenne, biais et RMSE, couverture, rejet et puissance, marge Monte-Carlo, diagrammes. Chaque rubrique se déplie d’un clic. Le @sec-lire en reprend le contenu en détail.
+
+![La fenêtre « Notions et aide » de MC01.](../images/aide_mc01.png){#fig-aide}
+
+## La collection de référence {#sec-collection}
+
+Pour chaque expérience, une **simulation de référence** a été exécutée avec un très grand nombre de répétitions : 20 000 le plus souvent, de 300 à 10 000 pour les expériences les plus lourdes en calcul. Ses résultats sont si précis qu’on peut les traiter comme la valeur « vraie » du phénomène pour la configuration étudiée. Le laboratoire les affiche à côté des vôtres, sous forme de losanges dans les graphiques et de lignes *Référence* dans les tableaux. Le lien **Consulter l’étude de référence** mène à la page qui décrit la simulation complète.
+
+Votre simulation, avec 500 ou 1 000 répétitions, donne une estimation plus bruitée de la même quantité. L’écart entre les deux est l’occasion d’apprendre à raisonner sur l’incertitude Monte-Carlo (@sec-marge).
+
+## Exercices {#sec-ex2}
+
+::: {.callout-note icon=false}
+## Exercice 2.1
+Ouvrez l’expérience MC04. Notez sa question, sa situation et son objectif. Quels paramètres le parcours fait-il varier d’une étape à l’autre, et lesquels restent fixes ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 2.2
+Dans MC01, cliquez sur **Appliquer les paramètres** de l’étape 3. Quels réglages ont changé dans le panneau de gauche ? Que dit désormais l’encadré descriptif des populations simulées ?
+:::

@@ -1,0 +1,101 @@
+# Série II — Les données, les modèles et leurs pièges {#sec-serie2}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC13", i, k, m)
+```
+
+La deuxième série quitte le terrain des tests élémentaires. Elle s’intéresse à ce qui arrive **avant** l’analyse — l’échantillonnage, les données manquantes, l’erreur de mesure, les valeurs extrêmes — et à ce qui arrive **après** — l’interprétation des interactions, des contrastes, des médiations et des publications. Dans l’application, elle se divise en deux groupes : *les données et leurs pièges* (MC11 à MC15) et *modèles et conclusions* (MC16 à MC20).
+
+Le fil conducteur est simple : **une bonne méthode appliquée à des données mal comprises produit une mauvaise réponse**, souvent avec beaucoup d’assurance.
+
+## Les expériences de la série {#sec-liste2}
+
+```{r}
+#| label: tbl-serie2
+#| tbl-cap: "Les expériences de la série II."
+tab_serie("II")
+```
+
+## Exemple guidé : MC13, données manquantes {#sec-mc13}
+
+**Situation.** Un questionnaire comporte des réponses absentes pour la variable Y ; la variable X, corrélée à Y, est toujours observée. On veut estimer la moyenne de Y, qui vaut 0 dans la population. L’échantillon compte 200 personnes, et 40 % des valeurs de Y sont manquantes dans les trois étapes. Seul le **mécanisme** qui produit l’absence change.
+
+Quatre stratégies sont comparées :
+
+- **Données complètes (oracle)** : l’analyse qu’on aurait faite sans valeurs manquantes. Elle n’existe pas dans la réalité, mais sert d’étalon.
+- **Cas disponibles** : on analyse seulement les personnes qui ont répondu.
+- **Imputation par la moyenne** : on remplace chaque valeur manquante par la moyenne des répondants, puis on calcule l’intervalle comme si toutes les valeurs avaient été observées.
+- **Imputation multiple** : on tire plusieurs valeurs plausibles pour chaque absence à partir de X, puis on combine les analyses en tenant compte de l’incertitude entre les imputations.
+
+Graines : 20261251, 20261252, 20261253.
+
+### Étape 1 — MCAR {.unnumbered}
+
+Les données manquent **complètement au hasard** (*missing completely at random*) : l’absence ne dépend de rien. Les répondants forment alors un sous-échantillon aléatoire de l’échantillon. Toutes les méthodes sont sans biais. La différence se joue sur l’incertitude : l’imputation par la moyenne ne couvre que `r pc(g(1,"couverture",3))` des fois, car elle fait comme si les 80 valeurs inventées avaient été observées et produit un intervalle trop étroit.
+
+### Étape 2 — MAR {.unnumbered}
+
+Les données manquent **au hasard conditionnellement à X** (*missing at random*) : les personnes qui ont un X élevé répondent moins souvent. Comme X et Y sont corrélés, les répondants ont en moyenne un Y plus bas. Les cas disponibles sont désormais biaisés (biais de `r v(g(2,"biais",2),3)`) et leur intervalle ne couvre plus que `r pc(g(2,"couverture",2))` des fois. L’imputation par la moyenne hérite du même biais et y ajoute un intervalle trop étroit : `r pc(g(2,"couverture",3))`.
+
+L’imputation multiple, elle, retrouve la cible : biais de `r v(g(2,"biais",4),3)` et couverture de `r pc(g(2,"couverture",4))`. Elle utilise l’information de X pour reconstituer ce que les non-répondants auraient probablement répondu.
+
+### Étape 3 — MNAR {.unnumbered}
+
+Les données manquent **de façon non aléatoire** (*missing not at random*) : l’absence dépend de Y lui-même. Les personnes qui ont un Y élevé ne répondent pas, pour des raisons que X ne capte qu’en partie. L’imputation multiple réduit le biais (`r v(g(3,"biais",4),3)` contre `r v(g(3,"biais",2),3)` pour les cas disponibles), mais ne l’élimine pas, et sa couverture s’effondre à `r pc(g(3,"couverture",4))`.
+
+```{r}
+#| label: tbl-mc13-biais
+#| tbl-cap: "Biais de l’estimation de la moyenne de Y selon le mécanisme (500 répétitions par étape)."
+tab_etapes(R, "MC13", "biais")
+```
+
+```{r}
+#| label: tbl-mc13-couv
+#| tbl-cap: "Couverture des intervalles à 95 % selon le mécanisme."
+tab_etapes(R, "MC13", "couverture")
+```
+
+![Couverture et rejet des quatre stratégies à l’étape 3 (MNAR).](../images/mc13_plot_a_taux.png){#fig-mc13}
+
+### Le mécanisme {.unnumbered}
+
+Le résultat tient en une idée : **ce qui compte n’est pas la proportion de données manquantes, mais la raison de leur absence.** Les trois étapes ont exactement 40 % d’absences, et pourtant les conclusions changent du tout au tout.
+
+- Sous MCAR, ignorer les absents ne coûte que de la précision.
+- Sous MAR, l’information manquante peut être **récupérée** à partir des variables observées, à condition de les utiliser, ce que fait l’imputation multiple.
+- Sous MNAR, l’information est **perdue** : aucune méthode fondée uniquement sur les données observées ne peut la reconstituer. Il faut alors des hypothèses supplémentaires et des analyses de sensibilité.
+
+L’imputation par la moyenne échoue dans les trois cas, mais pour une raison différente de celle qu’on croit souvent : son principal défaut n’est pas le biais, c’est la **fausse précision**. Elle invente des valeurs et les traite comme des observations.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** Avant de choisir une méthode de traitement des données manquantes, demandez-vous pourquoi les données manquent. Dans la réalité, on ne peut jamais prouver qu’on est en MAR plutôt qu’en MNAR : la simulation montre ce que coûte une erreur sur ce point.
+:::
+
+## Les autres expériences de la série {#sec-autres2}
+
+```{r}
+#| results: asis
+autres("II", "MC13")
+```
+
+Les expériences MC16 à MC20 posent une même question sous plusieurs formes : **le coefficient ou le test que je lis répond-il bien à la question que je me pose ?** Une interaction, un contraste, un effet indirect ou une estimation publiée peuvent viser une cible différente de celle qu’on croit.
+
+## Exercices {#sec-ex8}
+
+::: {.callout-note icon=false}
+## Exercice 8.1
+Dans l’étape 1 de MC13, les cas disponibles et l’imputation par la moyenne ont **le même biais** et la même RMSE. Pourquoi ? Qu’est-ce qui les distingue alors ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 8.2
+Réalisez le parcours de MC20 (biais de publication). La vraie différence est nulle. Que deviennent l’estimation moyenne des études publiées et son taux de rejet quand seulement 10 % des études non significatives sont publiées ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 8.3
+Un collègue affirme : « J’ai 40 % de données manquantes, c’est trop, mes résultats ne valent rien. » À l’aide de MC13, nuancez cette affirmation.
+:::

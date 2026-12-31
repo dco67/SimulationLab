@@ -1,0 +1,91 @@
+# Série V — Plans, synthèses et inférence {#sec-serie5}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC40", i, k, m)
+rf <- function(i, k, m) R$MC40[[i]]$ref_camp[[k]][m]
+```
+
+La cinquième série s’intéresse à la façon dont on **organise** et **combine** l’information : plans en grappes, plans croisés, méta-analyses, sélection du meilleur candidat, inférence bayésienne. Dans chaque cas, une décision prise en amont — comment échantillonner, comment pondérer, quelle information a priori introduire — conditionne la validité de ce qu’on conclura en aval.
+
+## Les expériences de la série {#sec-liste5}
+
+```{r}
+#| label: tbl-serie5
+#| tbl-cap: "Les expériences de la série V."
+tab_serie("V")
+```
+
+## Exemple guidé : MC40, estimation bayésienne et a priori {#sec-mc40}
+
+**Situation.** Une équipe s’attend à un effet proche de zéro. Elle observe un petit échantillon de données normales (σ = 1 connu) et veut estimer la moyenne vraie θ. Deux approches sont comparées :
+
+- **IC z classique** : la moyenne observée $\bar x$ et l’intervalle $\bar x \pm 1{,}96/\sqrt n$ ;
+- **Intervalle crédible bayésien** : un a priori normal N(0 ; 0,2²), très concentré autour de zéro, combiné aux données. L’estimation est la moyenne a posteriori, et l’intervalle contient 95 % de la probabilité a posteriori.
+
+Dans la simulation, θ est **fixé** dans chaque condition : on peut donc évaluer les deux approches avec les mêmes critères fréquentistes, biais, RMSE et couverture. Graines : 20261281, 20261282, 20261283.
+
+### Étape 1 — a priori compatible (θ = 0 ; n = 10) {.unnumbered}
+
+La vérité est là où l’a priori l’attendait. L’estimateur bayésien est spectaculairement meilleur : sa RMSE vaut `r v(g(1,"RMSE",2),3)`, contre `r v(g(1,"RMSE",1),3)` pour la moyenne classique, soit près de quatre fois moins d’erreur. Son intervalle est deux fois plus étroit (`r v(g(1,"largeur_moyenne",2),2)` contre `r v(g(1,"largeur_moyenne",1),2)`) et couvre pourtant θ dans `r pc(g(1,"couverture",2),0)` des cas. L’intervalle classique couvre `r pc(g(1,"couverture",1))` des fois ; la référence (`r pc(rf(1,"couverture",1))`) confirme que l’écart à 95 % relève du hasard de la simulation.
+
+### Étape 2 — conflit avec l’a priori (θ = 1 ; n = 10) {.unnumbered}
+
+La vérité est maintenant à cinq écarts-types a priori de zéro. Avec seulement dix observations, les données ne suffisent pas à vaincre l’a priori : la moyenne a posteriori vaut en moyenne `r v(g(2,"moyenne",2),2)` au lieu de 1. Le biais (`r v(g(2,"biais",2),2)`) domine la RMSE (`r v(g(2,"RMSE",2),2)`), désormais plus de deux fois celle de l’estimateur classique (`r v(g(2,"RMSE",1),2)`). Et l’intervalle crédible **ne contient jamais** θ : couverture de `r pc(g(2,"couverture",2),0)`. L’approche classique, qui ignore l’a priori, n’est pas affectée : `r pc(g(2,"couverture",1))`.
+
+![Estimation moins cible à l’étape 2 : la boîte bayésienne est étroite, mais loin de 0.](../images/mc40_plot_f_est.png){#fig-mc40}
+
+### Étape 3 — plus de données (θ = 1 ; n = 200) {.unnumbered}
+
+Avec 200 observations, les données reprennent le dessus. La moyenne a posteriori remonte à `r v(g(3,"moyenne",2),2)` ; le biais diminue (`r v(g(3,"biais",2),2)`) sans disparaître, et la couverture remonte à `r pc(g(3,"couverture",2))`, toujours loin de 95 %. Même avec beaucoup de données, un a priori très concentré au mauvais endroit continue de peser.
+
+```{r}
+#| label: tbl-mc40-rmse
+#| tbl-cap: "RMSE des deux estimateurs de θ (500 répétitions par étape)."
+tab_etapes(R, "MC40", "RMSE")
+```
+
+```{r}
+#| label: tbl-mc40-couv
+#| tbl-cap: "Couverture des intervalles à 95 % pour θ fixé."
+tab_etapes(R, "MC40", "couverture")
+```
+
+### Le mécanisme {.unnumbered}
+
+La moyenne a posteriori est une **moyenne pondérée** de la moyenne a priori (0) et de la moyenne observée, avec des poids proportionnels à leurs précisions :
+
+$$\hat\theta_{\text{bayes}} = w\,\bar x + (1-w)\cdot 0, \qquad w = \frac{n/\sigma^2}{n/\sigma^2 + 1/s_0^2}.$$
+
+Avec n = 10, σ = 1 et s₀ = 0,2, le poids des données vaut $w = 10/(10+25) \approx 0{,}29$ : l’estimateur **rétrécit** la moyenne observée de plus de 70 % vers zéro. Si θ = 0, ce rétrécissement élimine du bruit sans rien coûter, d’où la faible RMSE. Si θ = 1, il ramène systématiquement l’estimation vers 0,29, d’où le biais. Avec n = 200, $w = 200/225 \approx 0{,}89$ : le rétrécissement subsiste, mais il est bien moindre.
+
+C’est le **compromis biais–variance** sous sa forme la plus pure. Un a priori informatif réduit la variance au prix d’un biais potentiel ; il est payant quand il est juste, coûteux quand il est faux.
+
+::: {.callout-important appearance="simple"}
+**Deux sens de « 95 % ».** Un intervalle crédible à 95 % contient 95 % de la probabilité a posteriori, **étant donné l’a priori**. Ce n’est pas une promesse de couverture répétée pour une valeur fixe de θ. Les deux notions coïncident approximativement quand l’a priori est vague ou les données abondantes ; elles divergent fortement ici.
+:::
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** Un a priori n’est ni bon ni mauvais en soi : sa valeur dépend de sa justesse. Avant de l’utiliser, vérifiez la sensibilité des conclusions à son choix, en particulier quand l’échantillon est petit.
+:::
+
+## Les autres expériences de la série {#sec-autres5}
+
+```{r}
+#| results: asis
+autres("V", "MC40")
+```
+
+## Exercices {#sec-ex11}
+
+::: {.callout-note icon=false}
+## Exercice 11.1
+Calculez le poids w des données pour n = 10 et un a priori moins concentré, s₀ = 1. En exploration libre, vérifiez si le biais de l’étape 2 diminue avec cet a priori.
+:::
+
+::: {.callout-note icon=false}
+## Exercice 11.2
+Réalisez le parcours de MC37 (malédiction du gagnant). Tous les effets vrais sont nuls. Que devient le taux de rejet de la « découverte naïve » quand on passe de 5 à 100 candidats ? Pourquoi la réplication indépendante retrouve-t-elle un taux proche de 5 % ?
+:::

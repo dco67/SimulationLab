@@ -1,0 +1,52 @@
+resultats_fid<-function(ans){
+  p<-ans$plan;r<-ans$table;ref<-ans$ref
+  fmt<-function(x)formatC(x,format="f",digits=3,decimal.mark=",")
+  lignes<-lapply(seq_len(nrow(r)),function(i)tags$tr(
+    tags$th(scope="row",r$methode[i]),
+    tags$td(tags$strong(fmt(r$moyenne[i])),tags$small(paste("Cible de population :",fmt(ref$cible_population[i]))),
+      tags$small(paste("Erreur MC :",fmt(r$MCSE[i])))),
+    tags$td(fmt(r$ecart_type[i])),
+    tags$td(fmt(r$RMSE_latent[i])),
+    tags$td(pct(r$hors_bornes[i])),
+    tags$td(if(is.na(r$taux_rejet[i]))"—" else tags$strong(pct(r$taux_rejet[i])),
+      if(!is.na(r$taux_rejet[i]))tags$small(paste0("IC MC [",pct(r$IC_inf[i])," ; ",pct(r$IC_sup[i]),"]")))))
+  div(class="panel results-panel",
+    div(class="result-heading",
+      div(tags$span(class="eyebrow","MC09 · Résultats de votre simulation"),
+        h2("Les mesures imparfaites atténuent-elles les corrélations ?"),
+        p(class="subtle",paste0("n = ",p$n," · corrélation latente = ",fmt(p$rho)," · fidélités X = ",fmt(p$Rx),", Y = ",fmt(p$Ry)))),
+      div(class="count",tags$strong(format(ans$B,big.mark=" ",scientific=FALSE)),tags$small("répétitions"))),
+    if(nzchar(ans$prediction))div(class="callout",tags$strong("Votre prédiction de la corrélation observée : "),ans$prediction,". Confrontez-la aux résultats."),
+    div(class="mini-plan",tags$strong("Repères de population"),
+      p(paste0("Facteur d’atténuation = √(fidélité X × fidélité Y) = ",fmt(p$facteur),".")),
+      p(paste0("Corrélation observée attendue en population : ",fmt(p$rho)," × ",fmt(p$facteur)," = ",fmt(ref$cible_population[2]),".")),
+      p(paste0("Corrélation corrigée : r observé / ",fmt(p$facteur),". Les fidélités sont supposées connues exactement."))),
+    plotOutput("plot_fid",height="340px"),
+    p(class="hint","Boîtes : distribution des estimations appariées. Losanges : cibles de population de chaque méthode. Ligne verte pointillée : corrélation latente. Lignes grises : bornes −1 et +1. Les estimations corrigées hors limites ne sont pas tronquées."),
+    div(class="table-wrap",tags$table(class="result-table",tags$thead(tags$tr(
+      tags$th("Méthode"),tags$th("Corrélation moyenne"),tags$th("Écart-type"),tags$th("RMSE vs corrélation latente"),
+      tags$th("Estimations hors [−1 ; 1]"),tags$th("Rejets à 5 %"))),tags$tbody(lignes))),
+    p(class="hint","La RMSE est la racine de l’erreur quadratique moyenne par rapport à la corrélation latente. Le taux de rejet est calculé par le test de Pearson sur les scores vrais ou observés. Aucun test de Pearson n’est appliqué directement à r corrigé : pour H₀ : ρ = 0 et des fidélités connues positives, la correction ne crée pas une nouvelle information sur la significativité."),
+    if(r$nb_hors_bornes[3]>0)div(class="callout",role="status",paste0(r$nb_hors_bornes[3]," estimations corrigées dépassent les limites d’une corrélation valide. Elles sont conservées pour montrer l’instabilité de la correction.")),
+    h3("Le premier échantillon : avant et après l’erreur de mesure"),
+    p("Les scores latents ne sont accessibles que dans cette simulation ; les scores observés sont ceux qu’un chercheur pourrait recueillir. Les deux graphiques utilisent les mêmes sujets et les mêmes bornes d’axes."),
+    div(class="conf-scatter",
+      div(h4("Scores vrais"),plotOutput("plot_fid_vrai",height="300px")),
+      div(h4("Scores observés"),plotOutput("plot_fid_obs",height="300px"))),
+    div(class="reading",h3("Comprendre vos résultats"),
+      p(paste0("En moyenne, la différence entre corrélation vraie échantillonnale et observée est de ",fmt(ans$perte_moyenne),
+        " (erreur Monte-Carlo appariée : ",fmt(ans$perte_MCSE),").")),
+      if(p$rho==0)p("La corrélation latente est nulle. L’erreur de mesure indépendante ne crée pas de corrélation de population. Les fluctuations d’échantillonnage subsistent.")
+      else p("Une faible fidélité atténue l’association de population et peut réduire la puissance de sa détection. La correction peut rapprocher la moyenne de la cible latente, mais elle amplifie aussi la variabilité de l’estimation."),
+      p("Dans ce modèle classique, les erreurs de mesure sont indépendantes entre elles et indépendantes des scores vrais. La formule ne s’applique pas automatiquement aux erreurs corrélées, aux biais systématiques ou à la restriction d’étendue. Les fidélités sont connues par construction ; leur estimation réelle ajouterait une incertitude non simulée ici."),
+      tags$strong("À essayer ensuite"),
+      tags$ul(tags$li("Fixez la corrélation latente à 0,6 ; comparez les fidélités 1 et 0,4."),
+        tags$li("Choisissez n = 30 et une corrélation latente de 0,9. Comparez la dispersion et les estimations hors limites."),
+        tags$li("Augmentez n de 30 à 300. Une estimation plus précise de la corrélation observée résout-elle l’erreur de mesure ?"))),
+    div(class="result-actions",downloadLink("download","Télécharger le bilan (CSV)",class="download-button"),
+      downloadLink("download_fid_detail","Télécharger les estimations appariées (CSV)"),
+      downloadLink("download_fid_premier","Télécharger le premier échantillon (CSV)")),
+    tags$details(class="advanced",tags$summary("Informations de reproduction"),
+      p(paste("Graine :",ans$seed,"| Durée du calcul :",round(ans$secondes,2),"s.")),
+      p("X observé = √Rx × X latent + √(1 − Rx) × erreur X, et de même pour Y. Toutes les variables ont une variance de 1 en population. Le premier échantillon est individuel ; les autres matrices de covariance sont simulées exactement par une loi de Wishart à quatre variables. La correction ne modifie pas les données.")))
+}

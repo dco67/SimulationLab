@@ -1,0 +1,61 @@
+# Glossaire {#sec-glossaire}
+
+**A priori, a posteriori.** En inférence bayésienne, l’a priori est la distribution qui exprime ce qu’on croit d’un paramètre avant de voir les données ; l’a posteriori est cette distribution mise à jour par les données (MC40).
+
+**Analyse parallèle.** Critère de rétention des facteurs qui compare les valeurs propres observées à celles que produiraient des données sans structure, de même taille (MC31).
+
+**Autocorrélation.** Corrélation entre une valeur d’une série chronologique et la valeur précédente. Elle viole l’hypothèse d’indépendance des régressions ordinaires (MC46).
+
+**B (nombre de répétitions).** Nombre d’études artificielles générées par une simulation. Augmenter B améliore la précision de la mesure des propriétés d’une méthode, pas la précision de chaque étude.
+
+**Biais.** Moyenne des estimations moins la cible. Un biais nul signifie que la méthode ne se trompe pas systématiquement dans une direction.
+
+**Cible.** Valeur de population que la méthode cherche à estimer ; la simulation la connaît puisqu’elle l’a fixée.
+
+**Conservateur, libéral.** Un test est conservateur s’il rejette moins souvent que son seuil nominal lorsque H₀ est vraie, libéral s’il rejette plus souvent (MC01).
+
+**Couverture.** Proportion des intervalles de confiance qui contiennent la cible, sur l’ensemble des répétitions. Une procédure à 95 % devrait couvrir environ 95 % du temps.
+
+**Effectif (n).** Nombre de participants ou d’observations dans une étude simulée.
+
+**Erreur de type I.** Rejet d’une hypothèse nulle vraie. Son taux devrait être proche du seuil, généralement 5 %.
+
+**Erreur Monte-Carlo, marge Monte-Carlo.** Imprécision d’un résultat de simulation due au nombre fini de répétitions. La marge à 95 % est affichée entre parenthèses (± …) et par des traits dans les graphiques ; elle diminue comme $1/\sqrt{B}$.
+
+**Exploration libre.** Mode de travail dans lequel tous les paramètres d’une expérience sont réglables et la prédiction facultative.
+
+**Graine.** Point de départ du générateur de nombres aléatoires. Avec la même graine et les mêmes paramètres, une simulation reproduit exactement les mêmes résultats.
+
+**Imputation multiple.** Traitement des données manquantes qui remplace chaque valeur absente par plusieurs valeurs plausibles et combine les analyses en tenant compte de l’incertitude entre elles (MC13).
+
+**Instrument (variable instrumentale).** Variable qui influence la variable explicative X mais n’agit sur Y qu’à travers X. Un instrument doit être à la fois valide et fort (MC44).
+
+**Intervalle crédible.** Intervalle bayésien qui contient une proportion donnée de la probabilité a posteriori. Ce n’est pas une promesse de couverture répétée (MC40).
+
+**Largeur moyenne.** Longueur moyenne des intervalles produits par une méthode. Elle mesure le prix, en précision, de la couverture.
+
+**MCAR, MAR, MNAR.** Mécanismes de données manquantes : absence complètement aléatoire, aléatoire conditionnellement aux variables observées, ou dépendante des valeurs manquantes elles-mêmes (MC13).
+
+**Monte-Carlo (simulation de).** Méthode qui étudie les propriétés d’une procédure en l’appliquant à un grand nombre d’échantillons artificiels tirés d’une population connue.
+
+**Parcours guidé.** Mode de travail qui propose trois configurations prêtes à l’emploi, exige une prédiction et enregistre les résultats pour les comparer.
+
+**Prédiction.** Réponse attendue, choisie avant chaque simulation. Elle est obligatoire dans le parcours guidé.
+
+**Puissance.** Probabilité qu’un test rejette H₀ lorsqu’un effet existe. Dans une simulation où l’effet vrai n’est pas nul, le taux de rejet estime la puissance.
+
+**Référence (simulation de).** Simulation indépendante de très grande taille, exécutée une fois pour toutes avec les mêmes paramètres, et affichée sous forme de losanges et de lignes *Référence*.
+
+**Régression fallacieuse.** Relation statistiquement significative entre deux séries chronologiques indépendantes, produite par leur persistance (MC46).
+
+**Répétition.** Une étude artificielle complète (ou une famille de tests, ou un ensemble d’études) générée par la simulation. Ce n’est pas un participant.
+
+**Rétrécissement.** Effet d’un a priori ou d’une pénalisation qui ramène les estimations vers une valeur fixée, généralement zéro. Il réduit la variance au prix d’un biais potentiel.
+
+**RMSE.** Racine de l’erreur quadratique moyenne ; combine biais et dispersion et indique de combien, typiquement, une estimation s’écarte de la cible.
+
+**Robustesse.** Capacité d’une méthode à conserver de bonnes propriétés lorsque ses hypothèses ne sont pas respectées.
+
+**Sous-extraction, sur-extraction.** Retenir moins, ou plus, de facteurs qu’il n’en existe dans la population (MC31).
+
+**Validité (indicateur).** Proportion des répétitions où une méthode a produit un résultat utilisable ; les autres indicateurs sont calculés sur ces répétitions valides.

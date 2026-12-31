@@ -1,0 +1,91 @@
+# Série III — Modèles à l’épreuve, décisions et cibles {#sec-serie3}
+
+```{r}
+#| include: false
+source("_common.R"); source("_calculs.R")
+R <- charger("exemples", calculer_tout)
+g <- function(i, k, m) val(R, "MC30", i, k, m)
+p0 <- 0.98^20
+```
+
+La troisième série met les modèles à l’épreuve de situations limites : distributions de comptage, événements rares, petits échantillons, valeurs à la frontière, décisions binaires. Elle se divise en deux groupes : *modèles à l’épreuve* (MC21 à MC25) et *décisions et cibles* (MC26 à MC30).
+
+Deux idées la traversent. D’abord, **une approximation qui fonctionne au centre peut échouer aux bords** : près de zéro, près de un, près d’une frontière. Ensuite, **une décision n’est pas une estimation** : conclure à l’équivalence, à la supériorité ou à la significativité suppose une cible et une règle précises, que la simulation permet de vérifier.
+
+## Les expériences de la série {#sec-liste3}
+
+```{r}
+#| label: tbl-serie3
+#| tbl-cap: "Les expériences de la série III."
+tab_serie("III")
+```
+
+## Exemple guidé : MC30, intervalle de confiance d’une proportion {#sec-mc30}
+
+**Situation.** Un chercheur estime la fréquence d’un événement à partir d’un petit nombre d’essais. Il doit annoncer un intervalle de confiance à 95 %. Trois formules sont en concurrence :
+
+- **Wald** : l’intervalle des manuels d’introduction, $\hat p \pm 1{,}96\sqrt{\hat p(1-\hat p)/n}$, fondé sur l’approximation normale ;
+- **Wilson** : obtenu en inversant le test du score, il ne centre pas l’intervalle exactement sur $\hat p$ ;
+- **Clopper–Pearson** : construit directement à partir de la loi binomiale, souvent dit « exact ».
+
+Graines : 20261261, 20261262, 20261263.
+
+### Étape 1 — proportion centrale (p = 0,5 ; n = 20) {.unnumbered}
+
+Les trois intervalles couvrent environ `r pc(g(1,"couverture",1))` des fois. Avec une proportion au centre, l’approximation normale fonctionne bien, même avec 20 essais. Wilson est le plus étroit (`r v(g(1,"largeur_moyenne",2),3)`), Clopper–Pearson le plus large (`r v(g(1,"largeur_moyenne",3),3)`).
+
+### Étape 2 — événement rare (p = 0,02 ; n = 20) {.unnumbered}
+
+Le résultat est spectaculaire. L’intervalle de Wald ne couvre que `r pc(g(2,"couverture",1))` des fois ; Wilson `r pc(g(2,"couverture",2))` ; Clopper–Pearson `r pc(g(2,"couverture",3))`.
+
+### Étape 3 — plus d’essais (p = 0,02 ; n = 200) {.unnumbered}
+
+Avec dix fois plus d’essais, Wald remonte à `r pc(g(3,"couverture",1))`, sans atteindre 95 %. Wilson (`r pc(g(3,"couverture",2))`) et Clopper–Pearson (`r pc(g(3,"couverture",3))`) encadrent le niveau nominal.
+
+```{r}
+#| label: tbl-mc30
+#| tbl-cap: "Couverture des intervalles d’une proportion (500 répétitions par étape)."
+tab_etapes(R, "MC30", "couverture")
+```
+
+```{r}
+#| label: tbl-mc30-l
+#| tbl-cap: "Largeur moyenne des intervalles."
+tab_etapes(R, "MC30", "largeur_moyenne")
+```
+
+![Couverture des trois intervalles à l’étape 2 (événement rare, 20 essais).](../images/mc30_plot_d.png){#fig-mc30}
+
+### Le mécanisme {.unnumbered}
+
+Avec p = 0,02 et 20 essais, la probabilité de n’observer **aucun** succès vaut $0{,}98^{20} \approx$ `r v(p0,2)`. Dans ces études-là, $\hat p = 0$, et la formule de Wald donne une erreur-type nulle : l’intervalle se réduit au seul point 0, qui ne contient évidemment pas 0,02. Wald manque donc la cible dans environ `r pc(p0,0)` des études **par construction**, d’où une couverture voisine de `r pc(1-p0,0)`. Le problème ne vient pas d’un manque de données au sens habituel, mais de l’**approximation normale**, qui ne tient pas près de 0.
+
+Wilson ne s’effondre pas, car même avec zéro succès il produit un intervalle de largeur positive, de la forme [0 ; 0,16] pour n = 20. Clopper–Pearson garantit une couverture **au moins** égale à 95 %, mais il paie cette garantie par une sur-couverture (`r pc(g(2,"couverture",3))`) et des intervalles plus larges.
+
+::: {.callout-tip appearance="simple"}
+**À retenir.** Une formule ne se juge pas seulement au centre de son domaine. Près des frontières (proportions proches de 0 ou de 1, variances proches de 0, corrélations proches de ±1), les approximations usuelles peuvent s’effondrer. Pour une proportion, l’intervalle de Wilson est un bon choix par défaut ; Clopper–Pearson convient quand la garantie de couverture prime sur la précision.
+:::
+
+## Les autres expériences de la série {#sec-autres3}
+
+```{r}
+#| results: asis
+autres("III", "MC30")
+```
+
+## Exercices {#sec-ex9}
+
+::: {.callout-note icon=false}
+## Exercice 9.1
+À l’étape 2 de MC30, l’intervalle de Wald est en moyenne beaucoup plus étroit que celui de Wilson. Pourquoi cette étroitesse n’est-elle pas un avantage ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 9.2
+Réalisez le parcours de MC26 (équivalence). À l’étape 1, l’effet vrai est nul et l’échantillon est petit. Le test t bilatéral ne rejette pas dans la très grande majorité des cas. Peut-on en conclure que les deux traitements sont équivalents ? Que répond le test TOST ?
+:::
+
+::: {.callout-note icon=false}
+## Exercice 9.3
+Toujours dans MC26, à l’étape 3, l’effet vrai est situé exactement à la marge d’équivalence. Pourquoi le taux de décisions d’équivalence ne devrait-il pas dépasser 5 % ? Que mesure-t-il ici ?
+:::

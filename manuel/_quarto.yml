@@ -1,0 +1,132 @@
+project:
+  type: book
+  execute-dir: project
+  output-dir: _book
+
+lang: fr
+
+language:
+  crossref-sec-prefix: section
+  crossref-ch-prefix: chapitre
+  title-block-author-single: "Auteur"
+  title-block-published: "Date de publication"
+
+crossref:
+  fig-title: Figure
+  tbl-title: Tableau
+  fig-prefix: figure
+  tbl-prefix: tableau
+
+book:
+  title: "SimulationLab"
+  subtitle: "Guide de l’étudiant : expérimenter pour comprendre"
+  author: "Daniel Coulombe"
+  date: today
+  date-format: "D MMMM YYYY"
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - part: "Comment travailler dans le laboratoire"
+      chapters:
+        - chapitres/01_pourquoi.qmd
+        - chapitres/02_visite.qmd
+        - chapitres/03_sequence.qmd
+        - chapitres/04_lire.qmd
+        - chapitres/05_exemple.qmd
+        - chapitres/06_libre.qmd
+    - part: "Les sept séries d’expériences"
+      chapters:
+        - chapitres/07_serie1.qmd
+        - chapitres/08_serie2.qmd
+        - chapitres/09_serie3.qmd
+        - chapitres/10_serie4.qmd
+        - chapitres/11_serie5.qmd
+        - chapitres/12_serie6.qmd
+        - chapitres/13_serie7.qmd
+  appendices:
+    - chapitres/A_carte.qmd
+    - chapitres/B_glossaire.qmd
+    - chapitres/C_solutionnaire.qmd
+
+format:
+  html:
+    theme: flatly
+    css: styles.css
+    fontsize: 1.1em
+    toc: true
+    toc-depth: 3
+    toc-title: "Table des matières"
+    number-sections: true
+    number-depth: 2
+    fig-align: center
+    link-external-newwindow: true
+    smooth-scroll: true
+    anchor-sections: true
+  pdf:
+    documentclass: scrbook
+    classoption: [openany]
+    papersize: letter
+    fontsize: 11pt
+    geometry:
+      - top=2.5cm
+      - bottom=2.5cm
+      - left=2.8cm
+      - right=2.8cm
+    toc: true
+    number-sections: true
+    colorlinks: true
+    fig-align: center
+    fig-pos: "H"
+    include-in-header:
+      - text: |
+          \usepackage{graphicx}
+          \usepackage{eso-pic}
+          \usepackage{newunicodechar}
+          \usepackage{float}
+          \usepackage{amssymb}
+          \newunicodechar{Δ}{\ensuremath{\Delta}}
+          \newunicodechar{δ}{\ensuremath{\delta}}
+          \newunicodechar{λ}{\ensuremath{\lambda}}
+          \newunicodechar{ρ}{\ensuremath{\rho}}
+          \newunicodechar{α}{\ensuremath{\alpha}}
+          \newunicodechar{β}{\ensuremath{\beta}}
+          \newunicodechar{γ}{\ensuremath{\gamma}}
+          \newunicodechar{θ}{\ensuremath{\theta}}
+          \newunicodechar{τ}{\ensuremath{\tau}}
+          \newunicodechar{φ}{\ensuremath{\varphi}}
+          \newunicodechar{σ}{\ensuremath{\sigma}}
+          \newunicodechar{μ}{\ensuremath{\mu}}
+          \newunicodechar{π}{\ensuremath{\pi}}
+          \newunicodechar{χ}{\ensuremath{\chi}}
+          \newunicodechar{ε}{\ensuremath{\varepsilon}}
+          \newunicodechar{η}{\ensuremath{\eta}}
+          \newunicodechar{κ}{\ensuremath{\kappa}}
+          \newunicodechar{ω}{\ensuremath{\omega}}
+          \newunicodechar{ψ}{\ensuremath{\psi}}
+          \newunicodechar{ν}{\ensuremath{\nu}}
+          \newunicodechar{≈}{\ensuremath{\approx}}
+          \newunicodechar{≥}{\ensuremath{\geq}}
+          \newunicodechar{≤}{\ensuremath{\leq}}
+          \newunicodechar{→}{\ensuremath{\rightarrow}}
+          \newunicodechar{↗}{\ensuremath{\nearrow}}
+          \newunicodechar{×}{\ensuremath{\times}}
+          \newunicodechar{−}{\ensuremath{-}}
+          \newunicodechar{²}{\ensuremath{^2}}
+          \newunicodechar{₀}{\ensuremath{_0}}
+          \newunicodechar{₁}{\ensuremath{_1}}
+          \newunicodechar{₂}{\ensuremath{_2}}
+          \newunicodechar{±}{\ensuremath{\pm}}
+          \renewcommand*{\autodot}{}
+          \AtBeginDocument{\renewcommand{\partname}{Partie}}
+      - file: cover.tex
+  epub:
+    cover-image: cover.png
+    toc: true
+    toc-depth: 2
+    number-sections: true
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: false

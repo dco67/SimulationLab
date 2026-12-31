@@ -1,0 +1,3 @@
+Bloc H : 2026-12-20T08:12:45-05:00
+78 conditions ; MC46 et MC49 20 000 ; MC47 et MC50 5 000 ; MC48 300 études par condition.
+Validation et vérification historique : PASS.

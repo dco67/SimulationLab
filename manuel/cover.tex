@@ -1,0 +1,13 @@
+% Couverture pleine page, placée avant la page de titre de Quarto
+\AtBeginDocument{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \AddToShipoutPictureBG*{%
+      \AtPageLowerLeft{%
+        \includegraphics[width=\paperwidth,height=\paperheight]{cover.png}%
+      }%
+    }
+    \null
+  \end{titlepage}
+  \cleardoublepage
+}

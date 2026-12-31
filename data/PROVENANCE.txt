@@ -1,0 +1,5 @@
+Résultats de référence : SimulationLab DCStats v1.1, 19 décembre 2026, MC01/MC02/MC03.
+Les trois CSV sont des copies à l'identique des fichiers Resultats.csv originaux.
+Les simulations interactives sont de nouveaux tirages ; leurs graines et nombres de
+répétitions diffèrent de la campagne de référence. Aucune correspondance bit à bit
+n'est donc attendue entre les résultats des étudiants et les références.

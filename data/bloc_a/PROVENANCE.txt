@@ -1,0 +1,4 @@
+Série II — bloc A ; résultat de production daté du 2026-12-19T17:08:59-05:00
+Validation historique et nouvelle : PASS
+132 conditions ; MC11/12/14/15 : 20 000 études/condition ; MC13 : 5 000.
+Cinq fichiers produits avec graines fixées par condition ; aucune valeur de référence fabriquée.

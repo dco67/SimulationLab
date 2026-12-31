@@ -1,0 +1,35 @@
+# Préface {.unnumbered}
+
+::: {.content-visible when-format="html"}
+![](cover.png){.couverture fig-alt="Couverture du guide SimulationLab"}
+:::
+
+Ce guide vous accompagne dans **SimulationLab**, le laboratoire de simulation du portail DCStats, accessible à l’adresse [shiny.dcstats.org/SimulationLab](https://shiny.dcstats.org/SimulationLab/). Le laboratoire propose cinquante expériences. Chacune pose une question précise sur une méthode statistique : un test garde-t-il le niveau d’erreur annoncé ? un intervalle de confiance contient-il la vraie valeur aussi souvent qu’il le promet ? une correction répare-t-elle vraiment un biais ?
+
+Pour répondre, vous ne lirez pas une démonstration : vous ferez l’expérience. Le laboratoire fabrique des milliers d’études artificielles dont **la vérité est connue**, applique les méthodes à chacune et compte combien de fois elles ont raison. Vous voyez alors de vos propres yeux ce que les manuels affirment, et parfois ce qu’ils oublient de dire.
+
+## À qui s’adresse ce guide {.unnumbered}
+
+Le guide s’adresse aux étudiantes et aux étudiants des cours de méthodes quantitatives, de la maîtrise au doctorat. Il suppose que vous connaissez les notions de base de l’inférence : moyenne, écart-type, test d’hypothèse, intervalle de confiance. Il ne demande aucune connaissance en programmation : tout se fait dans l’application, à l’aide de menus et de boutons.
+
+## Ce que vous allez apprendre {.unnumbered}
+
+Le guide poursuit trois objectifs :
+
+1. **Savoir ce que vous venez faire** : comprendre ce qu’est une simulation, ce qu’elle permet d’établir et ce qu’elle ne permet pas d’établir (chapitre 1).
+2. **Savoir comment le faire** : connaître l’écran du laboratoire, la séquence de travail commune à toutes les expériences et la lecture des résultats (chapitres 2 à 6).
+3. **En sortir avec une compréhension profonde** : relier chaque résultat à un mécanisme statistique, grâce aux sept séries d’expériences présentées une à une (chapitres 7 à 13).
+
+## Comment lire ce guide {.unnumbered}
+
+Lisez d’abord la première partie, dans l’ordre, en gardant le laboratoire ouvert à côté du guide. Le chapitre 5 refait avec vous une expérience complète, du choix des paramètres jusqu’aux questions de vérification. La seconde partie se consulte ensuite au besoin : chaque chapitre présente une série d’expériences, en détaille une et propose des exercices.
+
+Les éléments de l’application sont écrits en **gras**, par exemple le bouton **Lancer la simulation**. Les encadrés « Dans le laboratoire » proposent une manipulation à faire avant de poursuivre la lecture. Les annexes rassemblent la carte des cinquante expériences, un glossaire et les réponses aux exercices.
+
+::: {.callout-tip appearance="simple"}
+**Vos chiffres seront légèrement différents.** Une simulation dépend du hasard. Les valeurs citées dans ce guide ont été obtenues avec une graine fixée, indiquée pour chaque exemple. Si vous entrez la même graine, vous retrouverez exactement les mêmes chiffres ; sinon, vos résultats seront proches, à la marge d’erreur Monte-Carlo près. Apprendre à juger si un écart est « proche » fait d’ailleurs partie du travail.
+:::
+
+## Remerciements {.unnumbered}
+
+Ce guide accompagne les étudiants d’Haïti, de Côte d’Ivoire, du Québec et d’ailleurs qui utilisent les outils du portail DCStats. Leurs questions ont façonné les expériences du laboratoire.
